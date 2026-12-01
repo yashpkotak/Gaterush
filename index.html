@@ -80,7 +80,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .coach .ci{flex:0 0 46px;height:46px;border-radius:50%;background:#1d1a17;display:grid;place-items:center;font-size:26px}
 .coach .ct{display:flex;flex-direction:column;line-height:1.25}
 .coach b{font:17px Bungee,sans-serif}
-.coach span{font-weight:700;font-size:14px}
+.coach span{font-weight:700;font-size:15px}
+.coach .ctap{margin-top:4px;font:800 11px Nunito,sans-serif;opacity:.55;letter-spacing:.04em;text-transform:uppercase}
 .hand{position:absolute;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 120px);display:none;flex-direction:column;align-items:center;pointer-events:none;color:#fff;font:18px Bungee,sans-serif;text-shadow:0 2px 4px rgba(0,0,0,.6)}
 .hand.on{display:flex}.hand p{margin:4px 0 0}
 .hf{font-size:44px;animation:swipe 1.4s ease-in-out infinite}
@@ -120,7 +121,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <div class="scout" id="scout"></div>
   </div>
 
-  <div class="coach" id="coach" role="status" aria-live="polite"><div class="ci" id="coachI"></div><div class="ct"><b id="coachN"></b><span id="coachT"></span></div></div>
+  <div class="coach" id="coach" role="status" aria-live="polite"><div class="ci" id="coachI"></div><div class="ct"><b id="coachN"></b><span id="coachT"></span><small class="ctap">Tap to continue</small></div></div>
   <div class="hand" id="hand"><div class="hf">👆</div><p>Drag to steer</p></div>
   <div class="abil" id="abil">
     <button class="ab" id="ab-meteor" aria-label="Recruit"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2" fill="#fff"/><path d="M2.5 20c0-4 2.5-6.5 5.5-6.5s5.5 2.5 5.5 6.5z" fill="#fff"/><path d="M15 12h7M18.5 8.5v7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>Recruit<span class="cd"></span><span class="t"></span></button>
@@ -501,7 +502,7 @@ const QF=()=>META.quick?.85:1, DOMEDUR=()=>3.5+1.1*Math.min(4,perm.dome);
 // dome recharge only starts once the dome is gone: at least 10s of exposure between domes
 const AB={meteor:{cd:()=>15/(1+.45*perm.meteor)*QF()*(HM('esergeant')?.6:1)},dome:{cd:()=>DOMEDUR()+Math.max(10,14/(1+.1*perm.dome))*QF()},rally:{cd:()=>26*QF()}};
 const dome=x=>S.domeT>0?Math.ceil(x*.25):x;
-function useAb(k){
+function useAb(k){if(coach&&coach.k==='p_'+k)endCoach();
   if(!S||S.phase==='over'||paused||S.ab[k]>0)return;
   S.ab[k]=AB[k].cd();S.log.ab[k]++;
   if(k==='meteor'){
@@ -910,11 +911,11 @@ function showCoach(k,it,btn){
   if(btn)btn.classList.add('teach');
 }
 function endCoach(){if(!coach)return;if(coach.btn)coach.btn.classList.remove('teach');coach=null;coachCd=2.5;$('coach').classList.remove('on')}
-addEventListener('pointerdown',()=>{if(coach&&coach.t>.5)endCoach()},true);
+addEventListener('pointerdown',()=>{if(coach&&coach.t>.8)endCoach()},true);
 function coachTick(dt){ // real-time
-  if(coach){coach.t+=dt;if(coach.t>(coach.btn?4:3)||!S||S.phase==='over')endCoach()}
+  if(coach){coach.t+=dt;if(!S||S.phase==='over')endCoach()} // stays until tapped, so it can be read at any pace
   else if(coachCd>0)coachCd-=dt;
-  TS+=((coach&&!coach.btn?.22:1)-TS)*Math.min(1,dt*7);
+  TS+=((coach?(coach.btn?.25:.04):1)-TS)*Math.min(1,dt*7);
   if(!S||S.phase==='over'||paused||coach||coachCd>0)return;
   if((coachScan-=dt)>0)return;coachScan=.15;
   $('hand').classList.toggle('on',L.level===1&&!seen('drag'));
