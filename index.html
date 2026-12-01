@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Gate Rush">
-<meta name="theme-color" content="#1d1a17">
+<meta name="apple-mobile-web-app-title" content="Army Avalanche">
+<meta name="theme-color" content="#14203a">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Gate Rush</title>
-<style>html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style>
+<title>Army Avalanche</title>
+<style>html,body{overscroll-behavior:none;-webkit-touch-callout:none}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -55,6 +55,38 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(10,12,8,.55)}
 .ov.on{display:flex}
 .choice.elite{border-color:#c9971a;background:#fff4d6}
+.title{background:radial-gradient(120% 80% at 50% 30%,rgba(20,30,60,.35),rgba(8,10,20,.88))}
+.tcard{width:min(380px,100%);text-align:center;color:#fff;display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.logo{display:flex;flex-direction:column;align-items:center;line-height:.86;margin-bottom:4px}
+.logo span{font:clamp(36px,11.5vw,66px) Bungee,Impact,sans-serif;background:linear-gradient(#ffe27a,#f2b705 55%,#c98a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #6b3d00) drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.logo span+span{background:linear-gradient(#ffffff,#cfe0ff 60%,#8fb0ff);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 6px 0 #1a3a8a) drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.tag{margin:0 0 8px;font-weight:800;opacity:.85}
+.btn.big{font-size:26px;min-height:68px;width:100%;margin-top:0}
+.btn.sm{font-size:16px;min-height:46px;width:100%;margin-top:8px}
+.btn.ghost{background:#fff;box-shadow:0 5px 0 #b9b0a0}
+.trow{display:flex;gap:10px;justify-content:center}
+.tbtn{flex:1;appearance:none;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:800 15px Nunito,sans-serif;min-height:46px;border-radius:14px;cursor:pointer}
+.tbtn.dark{border-color:#1d1a17;background:#fff;color:#1d1a17;margin-top:10px}
+.more{display:none;background:var(--paper);border-radius:16px;padding:10px 12px 12px;color:var(--ink)}
+.more.on{display:block}
+.small.light{color:#fff;opacity:.6}
+.more .btn,.tcard .btn{margin-left:0}
+#wrap:has(#start.on) .hud,#wrap:has(#start.on) .abil{visibility:hidden}
+.tcard:has(.more.on) .logo span{font-size:46px}.tcard:has(.more.on) .tag{display:none}
+#scout{display:none!important}
+.coach{position:absolute;left:12px;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 62px);display:none;gap:12px;align-items:center;background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:10px 14px;box-shadow:0 6px 0 rgba(0,0,0,.25);z-index:5}
+.coach.on{display:flex;animation:cpop .25s ease-out}
+@keyframes cpop{from{transform:translateY(-12px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.coach .ci{flex:0 0 46px;height:46px;border-radius:50%;background:#1d1a17;display:grid;place-items:center;font-size:26px}
+.coach .ct{display:flex;flex-direction:column;line-height:1.25}
+.coach b{font:17px Bungee,sans-serif}
+.coach span{font-weight:700;font-size:14px}
+.hand{position:absolute;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 120px);display:none;flex-direction:column;align-items:center;pointer-events:none;color:#fff;font:18px Bungee,sans-serif;text-shadow:0 2px 4px rgba(0,0,0,.6)}
+.hand.on{display:flex}.hand p{margin:4px 0 0}
+.hf{font-size:44px;animation:swipe 1.4s ease-in-out infinite}
+@keyframes swipe{0%,100%{transform:translateX(-60px)}50%{transform:translateX(60px)}}
+.ab.teach{animation:teach .6s ease-in-out infinite;outline:4px solid #fff;outline-offset:3px}
+@keyframes teach{50%{transform:scale(1.1)}}
 .choice.skip{background:transparent;border-style:dashed;opacity:.85}
 .card{width:min(430px,100%);max-height:calc(100% - 24px);overflow-y:auto;background:var(--paper);border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.3)}
 .card h1,.card h2{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0 0 6px;line-height:1.05}
@@ -88,38 +120,44 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <div class="scout" id="scout"></div>
   </div>
 
+  <div class="coach" id="coach" role="status" aria-live="polite"><div class="ci" id="coachI"></div><div class="ct"><b id="coachN"></b><span id="coachT"></span></div></div>
+  <div class="hand" id="hand"><div class="hf">👆</div><p>Drag to steer</p></div>
   <div class="abil" id="abil">
     <button class="ab" id="ab-meteor" aria-label="Recruit"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2" fill="#fff"/><path d="M2.5 20c0-4 2.5-6.5 5.5-6.5s5.5 2.5 5.5 6.5z" fill="#fff"/><path d="M15 12h7M18.5 8.5v7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>Recruit<span class="cd"></span><span class="t"></span></button>
     <button class="ab" id="ab-dome" aria-label="Shield dome"><svg viewBox="0 0 24 24"><path d="M2 20a10 10 0 0 1 20 0z" fill="none" stroke="#cfe6ff" stroke-width="2.4"/><path d="M6 20a6 6 0 0 1 12 0" fill="none" stroke="#cfe6ff" stroke-width="1.6" opacity=".7"/></svg>Dome<span class="cd"></span><span class="t"></span></button>
     <button class="ab" id="ab-rally" aria-label="Rally"><svg viewBox="0 0 24 24"><path d="M6 22V3" stroke="#1d1a17" stroke-width="2.2"/><path d="M6 4h13l-3 4 3 4H6z" fill="#1d1a17"/></svg>Rally<span class="cd"></span><span class="t"></span></button>
   </div>
 
-  <div class="ov on" id="start"><div class="card">
-    <h1>Gate Rush 3D</h1>
-    <p>Drag left and right to steer. Your army fires on its own.</p>
-    <div class="demo"><span class="g">×2</span><span class="g">+10</span><span class="b">−8</span><span class="b">÷2</span></div>
-    <p>Shoot monsters before they reach you. Coloured gates turn part of your army into <b style="color:#6b7a8f">knights</b> (take far fewer losses, slightly fewer arrows), <b style="color:#2f9a48">archers</b> (many more arrows, a bit fragile) or <b style="color:#8a5a2b">cavalry</b> (trample small foes, weak to big ones).</p>
-    <p>At the castle, aim at the gate to break it, then survive the final charge.</p>
-    <p class="small"><b>Hardcore</b> is optional: 3 lives, and losing them all ends the run. Every castle earns gems for permanent unlocks in the shop.</p>
-    <p>Your hero has three powers: <b>Recruit</b> turns the nearest enemy group to your side (ready from the start), <b>Dome</b> shields your army for a few seconds, <b>Rally</b> calls in fresh soldiers. Keys 1, 2, 3.</p>
-    <div class="stack"><button class="btn" id="cont" style="display:none"></button><button class="btn" id="go">New run</button>
-      <button class="btn" id="gohard" style="background:#8b1e1e;color:#fff;box-shadow:0 5px 0 #4a0d0d">New hardcore run</button>
-      <button class="btn ghost" id="shopb" style="margin-left:0"></button>
-      <button class="btn ghost" id="rcode" style="margin-left:0">Restore from save code</button></div>
-    <div id="rbox" style="display:none;margin-top:10px">
-      <input id="rin" aria-label="Save code" placeholder="Paste your save code" style="width:100%;font:16px Nunito,sans-serif;padding:10px;border:2px solid #1d1a17;border-radius:10px">
-      <button class="btn" id="rgo" style="margin-top:8px">Load</button><p id="rmsg" class="small"></p>
+  <div class="ov on title" id="start"><div class="tcard">
+    <div class="logo"><span>ARMY</span><span>AVALANCHE</span></div>
+    <p class="tag">Lead your army. Storm the castle.</p>
+    <button class="btn big" id="cont" style="display:none"></button>
+    <button class="btn big" id="play">Play</button>
+    <div class="trow">
+      <button class="tbtn" id="shopb"></button>
+      <button class="tbtn" id="morebtn">More</button>
     </div>
-    <p class="small" id="bestS"></p>
+    <div class="more" id="more">
+      <button class="btn ghost sm" id="go">New run</button>
+      <button class="btn ghost sm" id="gohard">Hardcore run</button>
+      <button class="btn ghost sm" id="howto">How to play</button>
+      <button class="btn ghost sm" id="rcode">Have a save code?</button>
+      <div id="rbox" style="display:none;margin-top:8px">
+        <input id="rin" aria-label="Save code" placeholder="Paste your save code" style="width:100%;font:16px Nunito,sans-serif;padding:10px;border:2px solid #1d1a17;border-radius:10px">
+        <button class="btn sm" id="rgo">Load</button><p id="rmsg" class="small"></p>
+      </div>
+      <p class="small" id="hmsg"></p>
+    </div>
+    <p class="small light" id="bestS"></p>
   </div></div>
 
   <div class="ov" id="pause"><div class="card">
     <h2>Paused</h2><p id="pinfo"></p>
     <div class="stack">
       <button class="btn" id="resume">Resume</button>
-      <button class="btn ghost" id="scode">Copy save code</button>
       <button class="btn ghost" id="restart">Restart level</button>
-      <button class="btn ghost" id="newrun">New run from level 1</button>
+      <button class="btn ghost" id="quit">Save &amp; quit</button>
+      <div class="trow"><button class="tbtn dark" id="scode">Copy save code</button><button class="tbtn dark" id="newrun">New run</button></div>
       <textarea id="sbox" readonly aria-label="Save code" style="display:none;width:100%;height:70px;font:12px ui-monospace,monospace;border:2px solid #1d1a17;border-radius:10px;padding:6px"></textarea>
       <p id="smsg" class="small" aria-live="polite"></p>
     </div>
@@ -288,7 +326,7 @@ function report(){
   if(!RUN)return 'No run yet.';
   const top=Math.max(...RUN.levels.map(l=>l.level+(l.result==='won'?1:0)));
   const ups=Object.keys(perm).filter(k=>PERM[k]&&perm[k]).map(k=>PERM[k].name+(perm[k]>1?' x'+perm[k]:'')).concat((perm.mast||[]).map(k=>MAST[k].name)).join(', ')||'none';
-  const lines=['Gate Rush run report'+(RUN.hard?` (hardcore, ${RUN.lives} lives left, ${RUN.gems||0} gems this run)`:''),`Reached level ${top} · attempts ${RUN.levels.length} · upgrades: ${ups}`,''];
+  const lines=['Army Avalanche run report'+(RUN.hard?` (hardcore, ${RUN.lives} lives left, ${RUN.gems||0} gems this run)`:''),`Reached level ${top} · attempts ${RUN.levels.length} · upgrades: ${ups}`,''];
   RUN.levels.filter(l=>!(l.result==='quit'&&!l.gates.length)).slice(-15).forEach(l=>{
     const dur=Math.round(l.time||0), loss=Object.entries(l.loss).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(', ')||'none';
     const kills=Object.entries(l.kills).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(', ')||'none';
@@ -316,7 +354,7 @@ function build(level){
     M=Math.max(Mo,Math.pow(P,.7)*lv);
   }
   const CHS=pickCh(level),has=c=>CHS.list.includes(c);let lastBridge=-9;
-  const segs=Math.min(14,6+level*2), items=[];
+  const segs=Math.min(11,6+level*2), items=[];
   let z=40, n=10, prevBad=false, muls=0;
   for(let i=0;i<segs;i++){
     // gate pair: one good / one bad, or both bad sometimes
@@ -333,8 +371,8 @@ function build(level){
     items.push({t:'gate',z,ops,done:false,swap:has('swap')&&i>0&&Math.random()<.4,swT:R(.3,1.1)});
     n=Math.max(5,Math.max(...ops.map(o=>apply(o,n)))*.88); // expect some losses between gates
     let segCh=null;{const opts=CHS.list.filter(c=>['blade','flank','tower','bridge','wall','bomber','shaman','troll','wisp','geyser','iron','nest','slide','golem'].includes(c)&&!(c==='bridge'&&(i>=segs-1||i-lastBridge<=1)));
-      if(i>=2&&opts.length&&Math.random()<Math.min(.95,.55+.25*DIFF))segCh=[pick(opts)];if(i===2&&CHS.fresh&&opts.includes(CHS.fresh))segCh=[CHS.fresh];
-      if(segCh&&Math.random()<(DIFF-1.3)*.8){const o2=opts.filter(c=>c!==segCh[0]&&c!=='bridge');if(o2.length)segCh.push(pick(o2))}} // two at once when you're dominating
+      if(i>=2&&opts.length&&Math.random()<Math.min(.8,.5+.2*DIFF))segCh=[pick(opts)];if(i===2&&CHS.fresh&&opts.includes(CHS.fresh))segCh=[CHS.fresh];
+      if(false){const o2=opts.filter(c=>c!==segCh[0]&&c!=='bridge');if(o2.length)segCh.push(pick(o2))}} // two at once when you're dominating
     const SC=c=>!!(segCh&&segCh.includes(c));
     // threats between gates: more kinds unlock as you climb, more of them per gap
     const ramp=Math.min(1,(i+1)/4);
@@ -351,7 +389,7 @@ function build(level){
     SEG=i;
     if(guard>=0){const gx=guard?.5:-.5,k=4+Math.floor(NL/2);for(let j=0;j<k;j++)items.push(mon('gob',z+(5+j*.9)*GAP,gx+R(-.25,.25),hpBase*1.2,.09,1.5));items.push(mon('knight',z+(9+k*.9)*GAP,gx,hpBase*3,.14,1.5))}
     const calm=i<2||segCh;
-    for(let q=0;q<(i<2?0:segCh?1:threats);q++)spawn(items,pick(pool),z+(R(14,19)+q*7)*GAP,hpBase,n,NL);
+    for(let q=0;q<(i<2||segCh?0:threats);q++)spawn(items,pick(pool),z+(R(14,19)+q*7)*GAP,hpBase,n,NL);
     if(!segCh&&level>=4&&i>1&&Math.random()<Math.min(.35,.1+level*.02)){
       const k=7+Math.floor(NL*.8),hz=z+R(22,26)*GAP;
       for(let j=0;j<k;j++)items.push(mon('gob',hz+(j%2)*1.2,-.85+1.7*j/(k-1),hpBase*.6,.09,3.2,{horde:true,warn:j===0}));
@@ -396,9 +434,9 @@ function persist(level){
   try{localStorage.setItem('gr-save',JSON.stringify(SAVE))}catch(e){}
   cloudSave({level,perm:Object.assign({},perm),diff:DIFF,bal:5,mph:MPH,at,hard:!!(RUN&&RUN.hard),lives:(RUN&&RUN.lives)||0});
 }
-function startLevel(level){
+function startLevel(level){endCoach();coachCd=1.5;
   L0=level;L=build(level);WR=WORLDS[Math.floor((level-1)/3)%WORLDS.length];document.body.style.background=WR.grass;
-  S={mix:{inf:1,kn:0,ar:0,cav:0},sally:0,gateHP:0,gateMax:0,gateBroken:false,z:0,x:0,n:12+perm.recruit*10+(Math.min(level,10)-1)*4+(META.vet||0)*15+(HM('evanguard')?100:0),tx:0,vx:0,nums:[],bossType:BOSSES[(level-1)%3],fireLane:null,speed:(13+Math.min(level,8)*.6)*1.4,phase:'run',arrowT:0,waveT:0,earr:[],boss:null,def:L.def,fx:[],pops:[],bul:[],cd:0,ccd:0,temp:{},t:0,shake:0,defAcc:0};
+  S={mix:{inf:1,kn:0,ar:0,cav:0},sally:0,gateHP:0,gateMax:0,gateBroken:false,z:0,x:0,n:12+perm.recruit*10+(Math.min(level,10)-1)*4+(META.vet||0)*15+(HM('evanguard')?100:0),tx:0,vx:0,nums:[],bossType:BOSSES[(level-1)%3],fireLane:null,speed:(13+Math.min(level,8)*.6)*1.15,phase:'run',arrowT:0,waveT:0,earr:[],boss:null,def:L.def,fx:[],pops:[],bul:[],cd:0,ccd:0,temp:{},t:0,shake:0,defAcc:0};
   if(!RUN||level===1&&!RUN.levels.length)RUN=RUN||{levels:[]};
   S.ab={meteor:0,dome:0,rally:0};S.domeT=0;S.met=null;
   S.log={ch:L.ch.map(c=>CH[c].name).join(', '),ab:{meteor:0,dome:0,rally:0},diff:DIFF,level,world:WR.name,boss:BOSSNAME[S.bossType],startN:S.n,peak:S.n,gates:[],loss:{},kills:{},crates:[],result:'quit',endN:S.n};
@@ -424,7 +462,7 @@ function startLevel(level){
 // ---------- input
 let drag=null;
 cv.addEventListener('pointerdown',e=>{drag={sx:e.clientX,px:S?(L&&L.ice?S.tx:S.x):0};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(drag&&S){const v=Math.max(-.88,Math.min(.88,drag.px+(e.clientX-drag.sx)/W*2.4));if(L.ice)S.tx=v;else S.x=v}});
+cv.addEventListener('pointermove',e=>{if(drag&&S){if(!seen('drag')&&Math.abs(e.clientX-drag.sx)>30){META.intro=META.intro||{};META.intro.drag=1;saveMeta();$('hand').classList.remove('on')}const v=Math.max(-.88,Math.min(.88,drag.px+(e.clientX-drag.sx)/W*2.4));if(L.ice)S.tx=v;else S.x=v}});
 cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
 const keys={};addEventListener('keydown',e=>keys[e.key]=1);addEventListener('keyup',e=>keys[e.key]=0);
 
@@ -523,6 +561,7 @@ function abUI(){
     b.querySelector('.cd').style.height=(S&&c>0?Math.min(100,c/mx*100):0)+'%';
     b.querySelector('.t').textContent=S&&c>0?Math.ceil(c):'';
     b.classList.toggle('ready',!!S&&c<=0&&S.phase!=='over');
+    if(k==='rally'&&S)HINT.rally=S.phase==='run'&&S.n<(S.log.peak||0)*.6;
     b.classList.toggle('hint',!!S&&c<=0&&S.phase==='run'&&!!HINT[k]);
   }
 }
@@ -835,6 +874,57 @@ function showEnd(t,b,btn,fn){
   setTimeout(()=>$('end').classList.add('on'),400);
 }
 let paused=false;
+// ---------- in-game teaching: the first time something appears, time slows and a one-line tip shows
+const INTRO={gate:['🚪','Gates','Blue gates help, red gates hurt. Steer through the better one'],
+  unit:['🛡️','Unit gates','Turn part of your army into knights, archers or cavalry'],mystery:['❓','Mystery gate','Could be great or terrible. You find out when you pass'],
+  crate:['📦','Weapon crate','Shoot it open for a short weapon boost'],gob:['👺','Goblins','Your army shoots on its own. Kill them before they reach you'],
+  wolf:['🐺','Wolves','Fast and weaving. Shoot them early'],slime:['🟢','Slimes','They split into smaller slimes when hit'],
+  archer:['🏹','Goblin archers','They shoot from range. Kill them first'],knight:['⚔️','Enemy knights','Armoured, so arrows do less'],
+  ogre:['👹','Ogres','Tough and hit hard. Dome helps'],squad:['🚩','Enemy squad','A rival army. Recruit can turn it to your side'],
+  horde:['💥','Horde','A big wave. Shoot it down or use Dome'],spikes:['📍','Spike traps','Steer around them'],boulder:['🪨','Boulder','Rolls at you. Steer aside or use Dome'],
+  blade:['🪚','Swinging blade','Time your path past it'],bridge:['🌉','Narrow bridge','Stay in the middle or soldiers fall'],
+  wall:['🧱','Shield wall','Blocks arrows and crushes its half of the road. Take the other side'],tower:['🗼','Archer tower','Steer close to shoot it down, or stay away'],
+  flank:['↔️','Flankers','Goblins charging in from the road edges'],bomb:['💣','Bombers','Explode on contact. Shoot them or use Dome'],
+  shaman:['🧙','Shaman','Keeps summoning goblins. Kill it fast or Recruit it'],troll:['🧌','Troll','Heals when you stop shooting it. Keep your arrows on it'],
+  wisp:['👻','Wisps','Arrows only hit them up close. Dodge or use Dome'],geyser:['🌋','Lava geysers','They erupt in a rhythm. Pass between bursts'],
+  iron:['🛡️','Ironclads','Armoured goblins. Your cannon and Recruit work best'],nest:['🕷️','Spider nest','Releases spiders. Destroy it early'],
+  spider:['🕷️','Spiders','Fast swarmers from a nest'],golem:['🗿','Stone golem','It slams red zones. Steer clear'],slide:['🪨','Rockslide','A row of boulders. Find the gap'],
+  rock:['☄️','Catapult','The red zone shows where a rock lands. Move out'],worm:['🪱','Sandworm','It follows you underground. Keep moving'],
+  slam:['💢','Boss slam','A red zone flashes, then gets hit. Move out'],ice:['🧊','Icy road','Your army slides a little'],
+  night:['🌙','Night march','You can see only a short way ahead'],moon:['🩸','Blood moon','Monsters are faster and tougher tonight'],
+  castle:['🏰','The castle','Aim at the gate to break it, then survive the final charge'],ctower:['🏯','Castle towers','Knock out both towers before the gate takes damage'],
+  boss:['👑','Warlord','A boss. Keep shooting and dodge its slams'],giant:['⛰️','Stone Giant','A boss that throws boulders. Dodge them'],dragon:['🐉','Dragon','Breathes fire down one side of the road. Move to the other'],
+  p_meteor:['➕','Recruit','Tap Recruit to turn the nearest enemy group to your side'],p_dome:['🛡️','Dome','Tap Dome to block most losses for a few seconds'],p_rally:['🚩','Rally','Tap Rally to call in fresh soldiers']};
+let TS=1,coach=null,coachCd=0,coachScan=0;
+const seen=k=>!!(META.intro&&META.intro[k]);
+function introKey(it){
+  if(it.t==='gate')return it.ops.some(o=>o.k==='u')?'unit':it.ops.some(o=>o.k==='?')?'mystery':'gate';
+  if(it.t==='mon'){if(it.bomb)return 'bomb';if(it.iron)return 'iron';if(it.flank)return 'flank';if(it.horde)return 'horde';if(it.kind==='tower')return it.castle?'ctower':'tower';return it.kind}
+  if(it.t==='squad')return it.castle?null:'squad';
+  if(it.t==='boulder')return it.slide?'slide':'boulder';
+  return ['crate','spikes','blade','bridge','wall','geyser'].includes(it.t)?it.t:null;
+}
+function showCoach(k,it,btn){
+  const c=INTRO[k];if(!c)return;META.intro=META.intro||{};META.intro[k]=1;saveMeta();
+  coach={k,it,btn,t:0};$('coachI').textContent=c[0];$('coachN').textContent=c[1];$('coachT').textContent=c[2];$('coach').classList.add('on');
+  if(btn)btn.classList.add('teach');
+}
+function endCoach(){if(!coach)return;if(coach.btn)coach.btn.classList.remove('teach');coach=null;coachCd=2.5;$('coach').classList.remove('on')}
+addEventListener('pointerdown',()=>{if(coach&&coach.t>.5)endCoach()},true);
+function coachTick(dt){ // real-time
+  if(coach){coach.t+=dt;if(coach.t>(coach.btn?4:3)||!S||S.phase==='over')endCoach()}
+  else if(coachCd>0)coachCd-=dt;
+  TS+=((coach&&!coach.btn?.22:1)-TS)*Math.min(1,dt*7);
+  if(!S||S.phase==='over'||paused||coach||coachCd>0)return;
+  if((coachScan-=dt)>0)return;coachScan=.15;
+  $('hand').classList.toggle('on',L.level===1&&!seen('drag'));
+  if(S.t>1){for(const k of ['ice','night','moon'])if(L[k]&&!seen(k))return showCoach(k)}
+  if(S.tele&&!seen(S.tele.src==='rock'?'rock':S.tele.src==='worm'?'worm':'slam'))return showCoach(S.tele.src==='rock'?'rock':S.tele.src==='worm'?'worm':'slam');
+  if(S.mustered&&!seen('castle'))return showCoach('castle');
+  for(const it of L.items){if(it.done)continue;const d=it.z-S.z;if(d<9||d>28)continue;const k=introKey(it);if(k&&!seen(k))return showCoach(k,it)}
+  if(S.boss&&!S.boss.done&&S.boss.z-S.z<40&&!seen(S.boss.kind))return showCoach(S.boss.kind,S.boss);
+  for(const k of ['meteor','dome','rally']){if(HINT[k]&&S.ab[k]<=0&&!seen('p_'+k))return showCoach('p_'+k,null,$('ab-'+k))}
+}
 function setPause(v){
   if(!S||S.phase==='over')v=false;
   paused=v;$('pause').classList.toggle('on',v);
@@ -864,7 +954,7 @@ function renderShop(){
 }
 $('shopl').onclick=e=>{const b=e.target.closest('.choice');if(!b||b.disabled)return;const it=SHOP.find(x=>x.k===b.dataset.k),r=META[it.k]||0,c=it.cost(r);
   if(r>=it.max||META.gems<c)return;META.gems-=c;META[it.k]=r+1;saveMeta();renderShop();refreshStart()};
-function refreshStart(){$('shopb').textContent='Gem shop · '+META.gems+' gems'}
+function refreshStart(){$('shopb').textContent='💎 Shop · '+META.gems}
 $('shopb').onclick=()=>{renderShop();$('shop').classList.add('on')};
 $('shopx').onclick=()=>{$('shop').classList.remove('on');refreshStart()};
 refreshStart();
@@ -874,10 +964,11 @@ function newRun(hard){
   startLevel(1);
 }
 $('gohard').onclick=()=>newRun(true);
-function showStart(){$('end').classList.remove('on');refreshStart();const c=$('cont');if(!SAVE||!SAVE.level)c.style.display='none';else showCont();$('start').classList.add('on')}
+function showStart(){endCoach();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();const c=$('cont');if(!SAVE||!SAVE.level)c.style.display='none';else showCont();$('start').classList.add('on')}
 function showCont(){
-  if(!SAVE||!SAVE.level)return;const c=$('cont');c.style.display='';c.textContent='Continue level '+SAVE.level;
-  if(SAVE.run&&SAVE.run.hard)c.textContent+=' · hardcore, '+SAVE.run.lives+' lives';
+  $('play').style.display=SAVE&&SAVE.level?'none':'';
+  if(!SAVE||!SAVE.level)return;const c=$('cont');c.style.display='';c.textContent='Continue · Level '+SAVE.level;
+  if(SAVE.run&&SAVE.run.hard)c.textContent+=' ♥'+SAVE.run.lives;
   c.onclick=()=>{const fx=fixSave(SAVE);perm=fx.perm;RUN=SAVE.run||{levels:[]};DIFF=fx.diff;MPH=fx.mph;startLevel(SAVE.level)};
 }
 showCont();
@@ -927,6 +1018,10 @@ $('rgo').onclick=()=>{
   catch(e){$('rmsg').textContent="That code didn't work. Check it was copied in full."}
 };
 $('go').onclick=()=>newRun(false);
+$('play').onclick=()=>newRun(false);
+$('morebtn').onclick=()=>$('more').classList.toggle('on');
+$('howto').onclick=()=>{META.intro={};saveMeta();$('hmsg').textContent='Tips will show again as you meet things in play.'};
+$('quit').onclick=()=>{paused=false;$('pause').classList.remove('on');S=null;showStart()};
 $('cp').onclick=async()=>{
   const txt=report(),ta=$('rep');ta.value=txt;
   try{await navigator.clipboard.writeText(txt);$('copied').textContent='Copied. Paste it into the chat.';ta.style.display='none'}
@@ -1368,7 +1463,13 @@ function make3d(){
   const gobF=frames(goblinGeo,500),wolfF=frames(wolfGeo,120),eknF=frames(k=>soldierGeo(EKN,k,{helm:'full'}),80),giantF=frames(giantGeo,2),dragF=frames(dragonGeo,2),warF=frames(k=>soldierGeo(WAR,k,{helm:'crown',weapon:'sword'}),2);
   const orbP=pool(new T.SphereGeometry(.32,10,8),40,new T.MeshBasicMaterial({color:0xb07cff}));
   const ironP=pool(B(.7,.85,.12),60,lam(0x8f979f)),nestP=pool(new T.SphereGeometry(1.3,12,8),12,lam(0x5a3a1c));
-  const geyB=pool(new T.CylinderGeometry(.9,1.1,.12,12),20,lam(0x3a2418)),geyC=pool(new T.CylinderGeometry(.55,.75,1,10),20,new T.MeshBasicMaterial({color:0xff7a1a}));
+  const ADD=c=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:.85,blending:T.AdditiveBlending,depthWrite:false});
+  const geyB=pool(new T.CylinderGeometry(1.25,1.5,.3,14),20,lam(0x2a1a14)),geyC=pool(new T.CylinderGeometry(.55,.75,1,10),20,new T.MeshBasicMaterial({color:0xff7a1a}));
+  const lavaD=pool(new T.CircleGeometry(1,18).rotateX(-Math.PI/2),20,new T.MeshBasicMaterial({color:0xb83a00})),lavaB=pool(new T.CircleGeometry(1,18).rotateX(-Math.PI/2),20,new T.MeshBasicMaterial({color:0xffa31a}));
+  const lavaCol=pool(new T.CylinderGeometry(.35,.95,1,12,1,true),20,ADD(0xff5a00)),lavaCore=pool(new T.CylinderGeometry(.15,.45,1,10,1,true),20,ADD(0xffe066));
+  const bubP=pool(new T.SphereGeometry(.18,8,6),80,new T.MeshBasicMaterial({color:0xff8a1a})),emberP=pool(new T.SphereGeometry(.12,6,4),200,ADD(0xffc040));
+  const wispP=pool(merge([part(CO(.38,1.3,10),0xffffff,g=>g.translate(0,.75,0)),part(new T.SphereGeometry(.42,12,8),0xffffff,g=>{})]),40,ADD(0x8fe3ff)),wispCore=pool(new T.SphereGeometry(.2,8,6),40,new T.MeshBasicMaterial({color:0xffffff}));
+  const staffP=pool(B(.1,2.6,.1),12,lam(0x5a3a1c)),gemP=pool(new T.OctahedronGeometry(.3),12,ADD(0x5cff7a));
   const bladeP=pool(bladeGeo(),12),chainP=pool(B(.08,1,.08),12,lam(0x4a4a4a)),towerP=pool(towerGeo(),12),wallP=pool(wallGeo(),12);
   const garP=pool(garcherGeo(),60),slimeP=pool(slimeGeo(),120),ogreP=pool(ogreGeo(),20),crateP=pool(crateGeo(),20);
   const boulderP=pool(new T.IcosahedronGeometry(1.7,1),12,lam(0x857a6d)),spikeP=pool(CO(.18,.6,5),400,lam(0xcfd6de));
@@ -1493,9 +1594,9 @@ function make3d(){
         else if(k==='spider')add(wolfF[fr(t*3,it.x*.5)],X,0,Z,.75);
         else if(k==='nest'){add(nestP,X,.3,Z,1,0,.6)}
         else if(k==='golem'){add(boulderP,X,1.5,Z,1.7,t*.3);add(boulderP,X,3.4,Z,1.1,-t*.4)}
-        else if(k==='troll'){add(ogreP,X,0,Z,1.3,Math.sin(t*2)*.15);if(!(it.burnT>0)&&it.hp<it.max)add(orbP,X,3.4,Z,.6)}
-        else if(k==='wisp'){add(orbP,X,1.3+Math.sin(t*5+it.x*9)*.25,Z,it.z-S.z>34?1.2:1.9)}
-        else if(k==='shaman'){add(garP,X,0,Z,1.5);add(orbP,X,2.9+Math.sin(t*4)*.2,Z,1)}
+        else if(k==='troll'){add(ogreP,X,0,Z,1.3,Math.sin(t*2)*.15)}
+        else if(k==='wisp'){const fl=1+Math.sin(t*14+it.x*20)*.12,y=1.2+Math.sin(t*4+it.x*9)*.3,sc=it.z-S.z>34?.9:1.3;add(wispP,X,y,Z,sc*fl,0,sc*(2-fl));add(wispCore,X,y+.05,Z,sc)}
+        else if(k==='shaman'){add(garP,X,0,Z,1.5);add(staffP,X+.75,1.3,Z);add(gemP,X+.75,2.8+Math.sin(t*4)*.12,Z,1+Math.sin(t*8)*.15,t*2)}
         else if(k==='archer')add(garP,X,0,Z,1);
         else if(k==='wolf')add(wolfF[fr(t*2.4,it.x*.5)],X,0,Z,1.1);
         else if(k==='knight')add(eknF[f],X,0,Z,1.3,Math.PI);
@@ -1507,7 +1608,11 @@ function make3d(){
         near.push(it)}
       else if(it.t==='squad'){const c=Math.min(Math.ceil(it.hp),it.charge?80:35),F=it.charge?drF:it.shield?shrF:redF;crowd3(F,X,Z,c,Math.PI,t*1.5,.34);near.push(it)}
       else if(it.t==='boulder')add(boulderP,X,1.7,Z,1,0,null,-t*5);
-      else if(it.t==='geyser'){add(geyB,X,.07,Z,1);if(it.erupt)add(geyC,X,2.2,Z,1,0,4.4);else if(it.warn)add(geyC,X,.25,Z,.8+Math.sin(t*30)*.1,0,.4)}
+      else if(it.t==='geyser'){const ph=(S.t+it.ph)%2.6;add(geyB,X,.15,Z,1);
+        if(it.erupt||it.warn)add(lavaB,X,.32,Z,1.15+(it.warn?Math.sin(t*20)*.08:0));else add(lavaD,X,.32,Z,1.1+Math.sin(t*2+it.ph)*.05);
+        for(let j=0;j<(it.warn?4:it.erupt?0:2);j++){const q=(t*(it.warn?2.2:.8)+j*.37+it.ph)%1;add(bubP,X+Math.sin(j*2.1+it.ph)*.6,.35+q*(it.warn?1:.4),Z+Math.cos(j*2.1)*.6,(1-q)*(it.warn?1.2:.8))}
+        if(it.erupt){const e=Math.min(1,(ph-1.8)/.15),h=6.5*e*(1+Math.sin(t*25)*.06);add(lavaCol,X,.3+h/2,Z,1+Math.sin(t*18)*.08,t*3,h);add(lavaCore,X,.3+h*.45,Z,1,0,h*.9);
+          for(let j=0;j<6;j++){const q=(t*1.6+j/6)%1;add(emberP,X+Math.sin(j*1.7+t*3)*1.3*q,.5+h*q*1.1,Z+Math.cos(j*2.3+t*2)*1.3*q,1-q*.6)}}}
       else if(it.t==='blade'){add(bladeP,X,1.35,Z,1,0,null,0,t*9);add(chainP,X,4.1,Z,1,0,4.4)}
       else if(it.t==='wall'){add(wallP,it.side?2.5:-2.5,0,Z,1)}
       else if(it.t==='spikes'){const x0=it.side?.3:-4.7;for(let a=0;a<8;a++)for(let b=0;b<3;b++)add(spikeP,x0+a*.6,.3,Z-b*.7,1)}
@@ -1518,7 +1623,7 @@ function make3d(){
       castle.door.visible=!S.gateBroken;const fr2=S.gateMax?S.gateHP/S.gateMax:1;castle.door.material.color.set(fr2>.5?0x6b4a2a:fr2>.2?0x5a3d22:0x47301a);
       castle.flags.forEach(f=>f.material.color.set(S.phase==='taken'?0x2f6bff:0xc9352a))}
     // ---- shots
-    {const stp=Math.max(1,Math.ceil(S.bul.length/120));let bi=0; // show at most ~120 arrows; damage is unchanged
+    {const stp=Math.max(1,Math.ceil(S.bul.length/80));let bi=0; // show at most ~80 arrows; damage is unchanged
     for(const b of S.bul){if(!b.big&&(bi++%stp))continue;if(b.big)add(ballP,wx(b.x),1.1,wz(b.z),1.2);else add(b.hot?fireArP:arrowP,wx(b.x),1.15,wz(b.z),1,-b.vx*.5)}}
     for(const a of S.earr){const x=a.x0+(a.x1-a.x0)*a.t,zr=(a.z0-S.z)*(1-a.t),h=Math.sin(Math.PI*a.t)*4+(1-a.t)*(a.castle?5:1)+.5;add(earrP,wx(x),h,wz(S.z+zr),1,0,null,-Math.cos(Math.PI*a.t)*.9)}
     // ---- sparks and dust
@@ -1547,9 +1652,11 @@ function make3d(){
       if(it.t==='crate'){const p=pj(it.x,it.z,1.7);if(p.on)bubble(p.x,p.y,TEMP[it.w].name+' '+Math.ceil(it.hp),'#f2b705','#1d1a17',Math.max(10,18*p.s));continue}
       const boss=it.kind==='boss'||it.kind==='giant'||it.kind==='dragon',hy={nest:1.6,golem:4.8,troll:4.6,wisp:2.2,shaman:3.4,tower:6.4,gob:1.25,archer:1.3,wolf:1.1,knight:1.7,slime:1.1,ogre:3.4,boss:3.2,giant:4.6,dragon:6.6}[it.kind]||1.5;
       const p=pj(it.x,it.z,hy);if(!p.on)continue;
+      if(it.kind==='troll'&&!(it.burnT>0)&&it.hp<it.max)bubble(p.x,p.y-16,'+ healing','#2fae5a','#fff',Math.max(10,15*p.s));
       if(boss){hpBar(p.x,p.y,Math.max(70,140*p.s),it.hp/it.max);bubble(p.x,p.y-6,BOSSNAME[it.kind==='boss'?'warlord':it.kind]+' '+Math.ceil(it.hp),'#8b1e1e','#fff',Math.max(12,22*p.s))}
       else if(dz<55&&!['gob','wolf','slime','wisp','spider'].includes(it.kind)){hpBar(p.x,p.y,Math.max(20,46*p.s),it.hp/it.max);if(false){g.font=`${Math.max(10,16*p.s)}px Bungee, sans-serif`;g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#fff';g.fillText(String(Math.ceil(it.hp)),p.x,p.y-4)}}
     }
+    if(coach&&coach.it&&!coach.it.done){const q=pj(coach.it.x||0,coach.it.z,coach.it.t==='gate'?4.6:3);if(q.on){const rr=18+Math.sin(performance.now()/120)*5;g.lineWidth=4;g.strokeStyle='#fff';g.beginPath();g.arc(q.x,q.y+10,rr+10,0,7);g.stroke();g.fillStyle='#ffd23a';g.beginPath();g.moveTo(q.x-12,q.y-rr-26);g.lineTo(q.x+12,q.y-rr-26);g.lineTo(q.x,q.y-rr-8);g.fill()}}
     if(castle&&L.len+4-S.z<(L.night&&!HM('mtorch')?60:150)){const cp=pj(0,L.len+4,7.6);const left=S.sally+S.def,lab2=S.phase==='taken'?'Captured!':!S.gateBroken?'Garrison '+left:S.boss&&!S.boss.done?'Defend!':'';
       if(lab2&&cp.on)bubble(cp.x,cp.y,lab2,S.phase==='taken'?'#2f6bff':'#c9352a','#fff',Math.max(12,26*cp.s));
       if(S.mustered&&!S.gateBroken){const dp=pj(0,L.len+4,4.2);if(dp.on){hpBar(dp.x,dp.y,Math.max(60,120*dp.s),S.gateHP/Math.max(1,S.gateMax));g.font=`${Math.max(11,18*dp.s)}px Bungee, sans-serif`;g.textAlign='center';g.fillStyle='#fff';g.fillText((L.ctow&&L.items.some(o=>o.kind==='tower'&&o.castle&&!o.done)?'Towers first!':'Gate '+Math.ceil(S.gateHP)),dp.x,dp.y-6)}}}
@@ -1576,7 +1683,8 @@ function hud(){
 }
 function loop(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;
-  let a=dt;while(a>1e-4){const st=Math.min(a,1/30);update(st);a-=st}
+  coachTick(dt);
+  let a=dt*TS;while(a>1e-4){const st=Math.min(a,1/30);update(st);a-=st}
   draw();abUI();
   if((hudT+=dt)>.2){hudT=0;hud()}
   requestAnimationFrame(loop);
