@@ -846,18 +846,18 @@ function win(){
   const opts=pool.slice(0,3);
   const card=k=>MAST[k]?`<button class="choice${MAST[k].elite?' elite':''}" data-k="${k}"><b>${MAST[k].name} <small>(${MAST[k].elite?'elite ':''}mastery${own.length>=MSL()?', swap':''})</small></b>${MAST[k].desc}</button>`
     :`<button class="choice" data-k="${k}"><b>${PERM[k].name}${perm[k]?' (rank '+(perm[k]+1)+' of '+PMAX[k]+')':''}</b>${PERM[k].desc}</button>`;
-  $('ch').innerHTML=(opts.length?opts.map(card).join(''):'')+'<button class="choice skip" data-k=""><b>Skip</b>Keep everything as it is</button>';
+  $('ch').innerHTML=(opts.length?opts.map(card).join(''):'')+`<button class="choice skip" data-k=""><b>Skip ▶ Level ${nl}</b>Start the next level without a new power</button>`;
   $('ch').onclick=e=>{const b=e.target.closest('.choice');if(!b)return;const k=b.dataset.k;
     if(k&&MAST[k]){
       if(own.length<MSL()){perm.mast=own.concat(k);S.log.upgrade=MAST[k].name;return startLevel(nl)}
       // slots full: pick one to give up
-      $('eb').textContent=`Masteries are full (${MSL()}). Swap one out for ${MAST[k].name}:`;
+      $('eb').textContent=`Masteries are full (${MSL()}). Swap one out for ${MAST[k].name}, then level ${nl} starts:`;
       $('ch').innerHTML=own.map(o=>`<button class="choice" data-o="${o}"><b>Drop ${MAST[o].name}</b>${MAST[o].desc}</button>`).join('')+`<button class="choice" data-o=""><b>Keep my masteries</b>Skip ${MAST[k].name}</button>`;
       $('ch').onclick=e2=>{const b2=e2.target.closest('.choice');if(!b2)return;const o=b2.dataset.o;if(o){perm.mast=own.filter(x=>x!==o).concat(k);S.log.upgrade=MAST[k].name+' (for '+MAST[o].name+')'}startLevel(nl)};
       return}
     if(k){perm[k]++;S.log.upgrade=PERM[k].name}startLevel(nl)};
   let gemTxt='';if(RUN&&RUN.hard){const gm=1+Math.floor(NL/3);META.gems+=gm;RUN.gems=(RUN.gems||0)+gm;saveMeta();gemTxt=` +${gm} ${gm===1?'gem':'gems'} (${META.gems} total).`}
-  showEnd('Castle captured!',`${S.n} soldiers survived.${gemTxt}${S.log.adapt==='harder'?' You won comfortably, so the next level gets tougher.':S.log.adapt==='easier'?' That was close, so the next level eases off a little.':''} ${opts.length?'Pick a permanent power:':''}`,'');
+  showEnd('Castle captured!',`${S.n} soldiers survived.${gemTxt}${S.log.adapt==='harder'?' You won comfortably, so the next level gets tougher.':S.log.adapt==='easier'?' That was close, so the next level eases off a little.':''} ${opts.length?`Pick a power to start level ${nl}:`:`Tap below to start level ${nl}.`}`,'');
 }
 function lose(msg){if(!S.mustered)DIFF=Math.max(.7,DIFF*.9);S.phase='over';S.n=Math.max(0,S.n);S.log.result=msg;S.log.endN=0;S.log.time=S.t;$('ch').innerHTML='';
   if(RUN&&RUN.hard){
