@@ -81,6 +81,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .coach .ct{display:flex;flex-direction:column;line-height:1.25}
 .coach b{font:17px Bungee,sans-serif}
 .coach span{font-weight:700;font-size:15px}
+.coach{overflow:hidden}.coach .cbar{position:absolute;left:0;bottom:0;height:4px;background:var(--gold,#f2b705);width:100%;transform-origin:left}
 .coach .ctap{margin-top:4px;font:800 11px Nunito,sans-serif;opacity:.55;letter-spacing:.04em;text-transform:uppercase}
 .hand{position:absolute;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 120px);display:none;flex-direction:column;align-items:center;pointer-events:none;color:#fff;font:18px Bungee,sans-serif;text-shadow:0 2px 4px rgba(0,0,0,.6)}
 .hand.on{display:flex}.hand p{margin:4px 0 0}
@@ -121,7 +122,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <div class="scout" id="scout"></div>
   </div>
 
-  <div class="coach" id="coach" role="status" aria-live="polite"><div class="ci" id="coachI"></div><div class="ct"><b id="coachN"></b><span id="coachT"></span><small class="ctap">Tap to continue</small></div></div>
+  <div class="coach" id="coach" role="status" aria-live="polite"><div class="ci" id="coachI"></div><div class="ct"><b id="coachN"></b><span id="coachT"></span><small class="ctap">Tap to close</small></div><i class="cbar" id="coachBar"></i></div>
   <div class="hand" id="hand"><div class="hf">👆</div><p>Drag to steer</p></div>
   <div class="abil" id="abil">
     <button class="ab" id="ab-meteor" aria-label="Recruit"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2" fill="#fff"/><path d="M2.5 20c0-4 2.5-6.5 5.5-6.5s5.5 2.5 5.5 6.5z" fill="#fff"/><path d="M15 12h7M18.5 8.5v7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>Recruit<span class="cd"></span><span class="t"></span></button>
@@ -907,22 +908,23 @@ function introKey(it){
 }
 function showCoach(k,it,btn){
   const c=INTRO[k];if(!c)return;META.intro=META.intro||{};META.intro[k]=1;saveMeta();
-  coach={k,it,btn,t:0};$('coachI').textContent=c[0];$('coachN').textContent=c[1];$('coachT').textContent=c[2];$('coach').classList.add('on');
+  coach={k,it,btn,t:0,dur:Math.max(4,Math.min(7,2.2+(c[1].length+c[2].length)/16))};$('coachI').textContent=c[0];$('coachN').textContent=c[1];$('coachT').textContent=c[2];$('coach').classList.add('on');
   if(btn)btn.classList.add('teach');
 }
 function endCoach(){if(!coach)return;if(coach.btn)coach.btn.classList.remove('teach');coach=null;coachCd=2.5;$('coach').classList.remove('on')}
-addEventListener('pointerdown',()=>{if(coach&&coach.t>.8)endCoach()},true);
+addEventListener('pointerdown',()=>{if(coach&&coach.t>.6)endCoach()},true);
 function coachTick(dt){ // real-time
-  if(coach){coach.t+=dt;if(!S||S.phase==='over')endCoach()} // stays until tapped, so it can be read at any pace
+  if(coach){coach.t+=dt;$('coachBar').style.transform=`scaleX(${Math.max(0,1-coach.t/coach.dur)})`;
+    if(coach.t>=coach.dur||!S||S.phase==='over')endCoach()} // long enough to read, then out of the way
   else if(coachCd>0)coachCd-=dt;
-  TS+=((coach?(coach.btn?.25:.04):1)-TS)*Math.min(1,dt*7);
+  TS+=((coach&&!coach.btn?.3:1)-TS)*Math.min(1,dt*5);
   if(!S||S.phase==='over'||paused||coach||coachCd>0)return;
   if((coachScan-=dt)>0)return;coachScan=.15;
   $('hand').classList.toggle('on',L.level===1&&!seen('drag'));
   if(S.t>1){for(const k of ['ice','night','moon'])if(L[k]&&!seen(k))return showCoach(k)}
   if(S.tele&&!seen(S.tele.src==='rock'?'rock':S.tele.src==='worm'?'worm':'slam'))return showCoach(S.tele.src==='rock'?'rock':S.tele.src==='worm'?'worm':'slam');
   if(S.mustered&&!seen('castle'))return showCoach('castle');
-  for(const it of L.items){if(it.done)continue;const d=it.z-S.z;if(d<9||d>28)continue;const k=introKey(it);if(k&&!seen(k))return showCoach(k,it)}
+  for(const it of L.items){if(it.done)continue;const d=it.z-S.z;if(d<16||d>40)continue;const k=introKey(it);if(k&&!seen(k))return showCoach(k,it)}
   if(S.boss&&!S.boss.done&&S.boss.z-S.z<40&&!seen(S.boss.kind))return showCoach(S.boss.kind,S.boss);
   for(const k of ['meteor','dome','rally']){if(HINT[k]&&S.ab[k]<=0&&!seen('p_'+k))return showCoach('p_'+k,null,$('ab-'+k))}
 }
