@@ -176,7 +176,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   <div class="ov" id="end"><div class="card">
     <h2 id="et"></h2><p id="eb"></p>
     <div class="choices" id="ch"></div>
-    <button class="btn" id="eb2"></button><button class="btn ghost" id="cp">Copy run report</button>
+    <button class="btn" id="eb2"></button><button class="btn ghost" id="cp">Copy run report</button><button class="btn ghost" id="endq">Save &amp; quit</button>
     <p id="copied" aria-live="polite"></p>
     <textarea id="rep" readonly aria-label="Run report"></textarea>
   </div></div>
@@ -238,7 +238,7 @@ function fixSave(o){const mph=(o.bal||0)<4?0:(o.mph!=null?o.mph:1);const p=Objec
     let ex=0;for(const k in PMAX){if(p[k]>PMAX[k]){ex+=p[k]-PMAX[k];p[k]=PMAX[k]}}
     if(ex>0){p.pierce=Math.min(2,p.pierce+Math.ceil(ex/8));p.ricochet=Math.min(2,p.ricochet+Math.ceil(ex/14))}
   }
-  d=Math.min(2,Math.max(.7,d));return {perm:p,diff:d,mph}}
+  d=Math.min(3,Math.max(.7,d));return {perm:p,diff:d,mph}}
 
 // ---------- worlds change every 3 levels
 const WORLDS=[
@@ -379,7 +379,7 @@ function build(level){
     // threats between gates: more kinds unlock as you climb, more of them per gap
     const ramp=Math.min(1,(i+1)/4);
     CUR_LF=1/(1+(M-1)*Math.min(1,i/8));
-    const hpBase=(2+NL*1.6*ramp+i)*(1+(M-1)*Math.min(1,i/8))*(1+(DIFF-1)*.75*Math.min(1,(i+1)/3));
+    const hpBase=(2+NL*1.6*ramp+i)*(1+(M-1)*Math.min(1,i/8))*(1+(DIFF-1)*(DIFF>1?1.5:.75)*Math.min(1,(i+1)/3));
     const pool=i===0?['gob','squad','gob']:i===1?['gob','gob','squad']:['gob','gob','ogre','squad'];
     if(i>0&&level>=2)pool.push('wolf','boulder');
     if(i>0&&level>=3)pool.push('knight','knight');
@@ -387,7 +387,7 @@ function build(level){
     if(i>0&&level>=5)pool.push('archer');
     if(i>0&&level>=6)pool.push('spikes');
     {const v=ops.map(o=>o.k==='?'?n:apply(o,n));LB=Math.random()<.55?(v[0]>=v[1]?-1:1):0;}
-    const threats=1+(Math.random()<Math.min(.75,NL*.07)?1:0)+(NL>=8&&Math.random()<.3?1:0);
+    const threats=1+(Math.random()<Math.min(.75,NL*.07)?1:0)+(NL>=8&&Math.random()<.3?1:0)+(DIFF>1.5?1:0)+(DIFF>2.3?1:0);
     SEG=i;
     if(guard>=0){const gx=guard?.5:-.5,k=4+Math.floor(NL/2);for(let j=0;j<k;j++)items.push(mon('gob',z+(5+j*.9)*GAP,gx+R(-.25,.25),hpBase*1.2,.09,1.5));items.push(mon('knight',z+(9+k*.9)*GAP,gx,hpBase*3,.14,1.5))}
     const calm=i<2||segCh;
@@ -422,7 +422,7 @@ function build(level){
     z+=36*GAP;
   }
   // fixed for the level: a strong run arrives with more soldiers than the castle holds
-  const def=Math.max(15,Math.round((n*R(.3,.38)+10+NL*8)*1.3*(1+Math.max(0,NL-3)*.12)*Math.pow(DIFF,.75)));
+  const def=Math.max(15,Math.round((n*R(.3,.38)+10+NL*8)*1.3*(1+Math.max(0,NL-3)*.12)*Math.pow(DIFF,1.1)));
   const gate=Math.round(((25+NL*18)+n*.12/Math.sqrt(M))*DIFF);
   if(has('moon'))items.forEach(it=>{if((it.t==='mon'||it.t==='squad')&&it.spd)it.spd*=1.4;if(it.t==='mon'&&it.kind!=='tower'){it.hp*=1.3;it.max=it.hp}});
   if(has('moat'))items.push({t:'bridge',z:z+24-36,len:18,hw:.3,done:false,moat:true});
@@ -739,7 +739,7 @@ function update(dt){
       if(f.bomb&&z0<25)f.x+=Math.sign(S.x-f.x)*Math.min(Math.abs(S.x-f.x),1.4*dt);
       if(f.kind==='shaman'&&z0<60&&z0>5){f.sumT-=dt;if(f.sumT<=0){f.sumT=2.2;for(let j=0;j<3;j++)L.items.push(mon('gob',f.z-1.5-j*.8,Math.max(-.85,Math.min(.85,f.x+(j-1)*.3)),f.gh,.1,R(3.5,5)));boom(f.x,z0,'#a05cff',8)}}
       if(f.kind==='wolf')f.x=Math.max(-.85,Math.min(.85,f.x+Math.sin(S.t*4+f.zig)*dt*1.3));
-      if(f.kind==='archer'&&z0<45&&z0>2){f.shootT-=dt;if(f.shootT<=0){f.shootT=1.8;S.earr.push({x0:f.x,z0:f.z,x1:S.x+R(-.1,.1),t:0,dur:.8,k:1+Math.floor(NL/5)})}}
+      if(f.kind==='archer'&&z0<45&&z0>2){f.shootT-=dt;if(f.shootT<=0){f.shootT=1.8/Math.sqrt(Math.max(1,DIFF));S.earr.push({x0:f.x,z0:f.z,x1:S.x+R(-.1,.1),t:0,dur:.8,k:Math.round((1+Math.floor(NL/5))*Math.sqrt(Math.max(1,DIFF)))})}}
       if(f.kind==='giant'&&z0>4){f.throwT-=dt;if(f.throwT<=0){f.throwT=Math.max(1.6,3-NL*.06);L.items.push({t:'boulder',z:f.z-1,x:S.x<0?-.5:.5,spd:12,w:.36,hp:1,done:false})}}
     }
     if(f.kind==='golem'&&f.z-S.z<.9){f.done=true;if(Math.abs(f.x-S.x)<f.w+crowdR(S.n)*.8){const loss=dome(Math.max(3,Math.ceil(S.n*HZ()*.18)));S.n-=loss;lost('stone golems',loss);pop('−'+loss,'#e0402e');S.shake=.5;boom(S.x,0,'#8a7a66',18);
@@ -833,7 +833,7 @@ function updFx(dt){
 function win(){
   { // read how comfortably you won and adjust the next level
     const keep=S.n/Math.max(1,S.log.peak), was=DIFF;
-    DIFF=Math.min(2,Math.max(.7,DIFF*(keep>.9?(DIFF<1?1.2:1.15):keep>.75?(DIFF<1?1.12:1.06):keep>.55?(DIFF<1?1.06:1.03):keep<.3?.9:1)));
+    DIFF=Math.min(3,Math.max(.7,DIFF*(keep>.9?(DIFF<1?1.2:DIFF<2?1.15:1.05):keep>.75?(DIFF<1?1.12:DIFF<2?1.06:1.03):keep>.55?(DIFF<1?1.06:DIFF<2?1.03:1.01):keep<.3?.9:1)));
     S.log.nextDiff=DIFF;if(DIFF>was+.01)S.log.adapt='harder';else if(DIFF<was-.01)S.log.adapt='easier';
   }
   MPH=Math.min(1,MPH+.2);S.phase='over';S.log.result='won';S.log.endN=S.n;S.log.time=S.t;const nl=L.level+1;
@@ -873,7 +873,8 @@ function lose(msg){if(!S.mustered)DIFF=Math.max(.7,DIFF*.9);S.phase='over';S.n=M
 function showEnd(t,b,btn,fn){
   $('et').textContent=t;$('eb').textContent=b;const B=$('eb2');$('rep').style.display='none';$('copied').textContent='';
   B.style.display=btn?'':'none';B.textContent=btn;B.onclick=fn;
-  setTimeout(()=>$('end').classList.add('on'),400);
+  $('endq').style.display=fn===showStart?'none':'';
+  setTimeout(()=>{if(S&&S.phase==='over')$('end').classList.add('on')},400);
 }
 let paused=false;
 // ---------- in-game teaching: the first time something appears, time slows and a one-line tip shows
@@ -1024,6 +1025,9 @@ $('go').onclick=()=>newRun(false);
 $('play').onclick=()=>newRun(false);
 $('morebtn').onclick=()=>$('more').classList.toggle('on');
 $('howto').onclick=()=>{META.intro={};saveMeta();$('hmsg').textContent='Tips will show again as you meet things in play.'};
+$('endq').onclick=()=>{ // leave from the level-end screen; a win saves you at the next level (power pick skipped)
+  if(S){const won=S.log.result==='won';persist(won?L.level+1:L.level);if(won)S.log.upgrade=S.log.upgrade||'none (quit)'}
+  $('end').classList.remove('on');S=null;showStart()};
 $('quit').onclick=()=>{paused=false;$('pause').classList.remove('on');S=null;showStart()};
 $('cp').onclick=async()=>{
   const txt=report(),ta=$('rep');ta.value=txt;
