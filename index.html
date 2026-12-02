@@ -615,7 +615,7 @@ function thunder(){
   for(const f of L.items){
     if(f.done||!(f.t==='mon'||f.t==='squad'||f.t==='wall'))continue;const d=f.z-S.z;if(d<-1||d>range)continue;
     const x=f.t==='wall'?(f.side?.5:-.5):f.x;
-    if(S.bolts.length<16)S.bolts.push({x,z:f.z,t:.55,sd:Math.random()*1e4});
+    if(S.bolts.length<16)S.bolts.push({x,z:f.z,y:f.wall?6:.6,t:.55,sd:Math.random()*1e4});
     if(f.t==='wall'){f.hp-=dmg*.6;if(f.hp<=0){f.done=true;pop('Wall smashed!','#c9971a');kills++}continue}
     hitFoe({dmg:f===S.boss?dmg*.35:dmg,meteor:true,big:true,hits:new Set()},f);if(f.done)kills++;else f.stun=1;
   }
@@ -715,16 +715,18 @@ function update(dt){
   if(S.phase==='taken'){S.takenT-=dt;updFx(dt);if(S.takenT<=0)win();return}
   if(dist<55&&!S.mustered){
     S.mustered=true;S.log.castleAt=S.n;S.log.mix=Object.keys(S.mix).filter(k=>S.mix[k]>.01).map(k=>UNITS[k].sh+' '+Math.round(S.mix[k]*100)+'%').join(' ');
-    S.sally=Math.round(S.def*Math.min(.6,.3*DIFF));S.def-=S.sally; // more sallies when you're dominating
+    S.sally=0; // the garrison waits behind the gate and charges out when it breaks
+    { // wall archers: real targets on the battlements. Shoot them (or Thunder them) and the arrows stop
+      const nA=5+Math.min(5,Math.round(DIFF*1.5)),hp=Math.max((8+NL*3)*Math.sqrt(M)*Math.sqrt(DIFF),armyDps()*.3*Math.sqrt(DIFF));
+      for(let i=0;i<nA;i++)L.items.push(mon('archer',castleZ+3.6,-.62+1.24*i/(nA-1),hp,.1,0,{castle:true,wall:true,shootT:R(.6,2),lf:0}))}
     scoutChip(`Castle: <b>${S.def+S.sally}</b> shield troops · <b>Cavalry</b>, <b>Knights</b> or <b>Dome</b>`);
     { // the gate should take real effort: about 8 to 15 seconds of your actual firepower, more at higher difficulty
-      const T=8+2*Math.min(3.5,Math.max(0,DIFF-1)),gd=(S.rdps||armyDps()*.2)/L.arm*(HM('msiege')?1.5:1)*.6;
+      const T=8+2*Math.min(3.5,Math.max(0,DIFF-1)),gd=armyDps()/L.arm*(HM('msiege')?1.5:1)*.5;
       S.gateMax=S.gateHP=Math.round(Math.max(L.gate,gd*T))}
     if(L.ctow){[-.72,.72].forEach(x=>L.items.push(mon('tower',castleZ+1,x,L.gate*.3,.14,0,{castle:true,shootT:R(.3,.9),lf:0})));scoutChip('Castle towers: <b>knock out both</b>, then the gate');pop('Shoot the two towers first!','#b3261e')}
   }
   if(dist<75){
     // garrison marches out of the gate in waves
-    if(S.sally<=0&&!S.gateBroken&&S.mustered){S.reinf=(S.reinf||0)+dt;if(S.reinf>3.2){S.reinf=0;S.sally+=Math.max(3,Math.round(L.def*.1))}} // reinforcements until the gate falls
     if(S.sally>0&&!S.gateBroken){S.waveT-=dt;if(S.waveT<=0){
       S.waveT=Math.max(.7,(1.8-NL*.08)/Math.max(1,DIFF));
       const wv=Math.min(S.sally,Math.max(3,Math.round(L.def*R(.08,.12))));S.sally-=wv;
@@ -732,11 +734,12 @@ function update(dt){
     }}
     if(S.mustered&&!S.gateBroken&&!S.gCal&&S.gateHP<S.gateMax){ // after 1s of real fire at the gate, size it to last 8-15s
       if(S.g0==null){S.g0=S.t;S.gh0=S.gateHP}else if(S.t-S.g0>=1){S.gCal=1;const rate=(S.gh0-S.gateHP)/(S.t-S.g0),T=7+1.5*Math.min(3.5,Math.max(0,DIFF-1)),nm=Math.round(rate*T);
-        if(nm>S.gateMax){S.gateHP+=nm-S.gateMax;S.gateMax=nm}}}
+        const done=S.gh0-S.gateHP+(S.gateMax-S.gh0);S.gateMax=Math.max(L.gate,nm);S.gateHP=Math.max(S.gateMax*.15,S.gateMax-done)}}
     if(S.gateHP<=0&&!S.gateBroken&&S.mustered){
       S.gateBroken=true;S.log.gateT=Math.round(S.t);pop('Gate broken! 3 charge waves coming!','#1d1a17');S.shake=.5;
       for(let i=0;i<30;i++)boom(R(-.3,.3),castleZ-S.z+4,'#6b5a44',1);
       S.def+=S.sally;S.sally=0;
+      for(const f of L.items)if(f.wall&&!f.done){f.done=true;S.def+=2} // wall archers climb down to join the last stand
       if(S.def>0){const w=[.3,.33,.37];for(let j=0;j<3;j++){const h=Math.max(1,Math.round(S.def*w[j]));L.items.push({t:'squad',castle:true,charge:true,shield:true,z:castleZ+3+j*8,x:0,hp:h,max:h,spd:8,done:false})}}
       S.def=0;
     }
@@ -747,11 +750,6 @@ function update(dt){
       if(bt==='dragon')S.boss=mon('dragon',castleZ-1,0,base*1.3,.35,0,{castle:true,brT:1.5,st:'idle',lf:1/Math.sqrt(M)});
       L.items.push(S.boss);pop('The '+BOSSNAME[bt]+' appears!','#8b1e1e');S.shake=.4;
     }
-  }
-  // wall archers: real arrows you can see
-  if(dist<60&&!S.gateBroken){
-    S.arrowT+=dt;const iv=Math.max(.22,.8-NL*.05);
-    while(S.arrowT>iv){S.arrowT-=iv;S.earr.push({castle:true,x0:R(-.6,.6),z0:castleZ+4,x1:S.x+R(-.12,.12),t:0,dur:.9,k:1+Math.floor(NL/3)})}
   }
   for(const a of S.earr){a.t+=dt/a.dur;if(a.t>=1&&!a.hit){a.hit=true;const ak=S.domeT>0?(Math.random()<.25?a.k:0):a.k;S.n-=ak;lost(a.tower?'archer towers':a.castle?'castle archers':'goblin archers',ak);boom(a.x1,0,'#e0402e',3);
     if(S.n<=0)return lose('Enemy archers cut down your army.')}}
@@ -787,7 +785,7 @@ function update(dt){
 
   // fairness: nothing may be both unavoidable and unkillable. When a foe comes into range, its health is
   // capped at what your army can shoot in the time it takes to arrive, shared across everything in range.
-  {let eng=null;for(const f of L.items){if(f.done||f.eng||!(f.t==='mon'||f.t==='squad'))continue;const d=f.z-S.z;if(d<45&&d>-2)(eng=eng||[]).push(f)}
+  {let eng=null;for(const f of L.items){if(f.done||f.eng||f.wall||!(f.t==='mon'||f.t==='squad'))continue;const d=f.z-S.z;if(d<45&&d>-2)(eng=eng||[]).push(f)}
    const tgt=L.items.some(o=>!o.done&&(o.t==='mon'||o.t==='squad')&&o.z-S.z<30&&o.z-S.z>0);
    if(S.rdps==null)S.rdps=armyDps()*.15;if(tgt&&dt>0)S.rdps+=(Math.max(S.dd||0,0)/dt-S.rdps)*Math.min(1,dt/2.5);S.dd=0;
    if(eng){const dps=Math.max(S.rdps,armyDps()*.08),inR=L.items.filter(o=>!o.done&&(o.t==='mon'||o.t==='squad')&&o.z-S.z<45&&o.z-S.z>-2).length;
@@ -855,7 +853,7 @@ function update(dt){
       if(f.bomb&&z0<25)f.x+=Math.sign(S.x-f.x)*Math.min(Math.abs(S.x-f.x),1.4*dt);
       if(f.kind==='shaman'&&z0<60&&z0>5){f.sumT-=dt;if(f.sumT<=0){f.sumT=2.2;for(let j=0;j<3;j++)L.items.push(mon('gob',f.z-1.5-j*.8,Math.max(-.85,Math.min(.85,f.x+(j-1)*.3)),f.gh,.1,R(3.5,5)));boom(f.x,z0,'#a05cff',8)}}
       if(f.kind==='wolf')f.x=Math.max(-.85,Math.min(.85,f.x+Math.sin(S.t*4+f.zig)*dt*1.3));
-      if(f.kind==='archer'&&z0<45&&z0>2){f.shootT-=dt;if(f.shootT<=0){f.shootT=1.8/Math.sqrt(Math.max(1,DIFF));S.earr.push({x0:f.x,z0:f.z,x1:S.x+R(-.1,.1),t:0,dur:.8,k:Math.round((1+Math.floor(NL/5))*Math.sqrt(Math.max(1,DIFF)))})}}
+      if(f.kind==='archer'&&z0<45&&z0>2){f.shootT-=dt;if(f.shootT<=0){f.shootT=(f.wall?2.2:1.8)/Math.sqrt(Math.max(1,DIFF));S.earr.push({castle:!!f.wall,x0:f.x,z0:f.z,x1:S.x+R(-.1,.1),t:0,dur:f.wall?.9:.8,k:Math.max(1,Math.round((1+Math.floor(NL/5))*Math.sqrt(Math.max(1,DIFF))*(f.wall?.6:1)))})}}
       if(f.kind==='giant'&&z0>4){f.throwT-=dt;if(f.throwT<=0){f.throwT=Math.max(1.6,3-NL*.06);L.items.push({t:'boulder',z:f.z-1,x:S.x<0?-.5:.5,spd:12,w:.36,hp:1,done:false})}}
     }
     if(f.kind==='golem'&&f.z-S.z<.9){f.done=true;if(Math.abs(f.x-S.x)<f.w+crowdR(S.n)*.8){const loss=dome(Math.max(3,Math.ceil(S.n*HZ()*.18)));S.n-=loss;lost('stone golems',loss);pop('−'+loss,'#e0402e');S.shake=.5;boom(S.x,0,'#8a7a66',18);
@@ -932,7 +930,7 @@ function update(dt){
       const w=it.t==='squad'?.06+.03*Math.sqrt(Math.min(it.hp,160)):it.t==='crate'?.13:it.w;
       if(Math.abs(it.z-b.z)<1.3&&Math.abs(it.x-b.x)<w){if(hitFoe(b,it)){b.dead=true;break}}
     }
-    if(!b.dead&&b.z>=castleZ+4){b.dead=true;if(S.mustered&&!S.gateBroken&&!(L.ctow&&L.items.some(o=>o.kind==='tower'&&o.castle&&!o.done))&&Math.abs(b.x)<.3&&castleZ-S.z<32){S.gateHP=Math.max(0,S.gateHP-b.dmg/L.arm*(HM('msiege')?1.5:1));boom(b.x,castleZ-S.z+4,'#c9a36b',1)}else boom(b.x,castleZ-S.z+4,'#9a9086',1)}
+    if(!b.dead&&b.z>=castleZ+4){b.dead=true;if(S.mustered&&!S.gateBroken&&!(L.ctow&&L.items.some(o=>o.kind==='tower'&&o.castle&&!o.done))&&Math.abs(b.x)<.42&&castleZ-S.z<32){S.gateHP=Math.max(0,S.gateHP-b.dmg*(b.big?3:1)/L.arm*(HM('msiege')?1.5:1));boom(b.x,castleZ-S.z+4,'#c9a36b',b.big?12:1);if(b.big)S.shake=Math.max(S.shake||0,.15)}else boom(b.x,castleZ-S.z+4,'#9a9086',1)}
   }
   S.bul=S.bul.filter(b=>!b.dead);
 
@@ -1018,7 +1016,7 @@ const INTRO={gate:['🚪','Gates','Blue gates help, red gates hurt. Steer throug
   rock:['☄️','Catapult','The red zone shows where a rock lands. Move out'],worm:['🪱','Sandworm','It follows you underground. Keep moving'],
   slam:['💢','Boss slam','A red zone flashes, then gets hit. Move out'],ice:['🧊','Icy road','Your army slides a little'],
   night:['🌙','Night march','You can see only a short way ahead'],moon:['🩸','Blood moon','Monsters are faster and tougher tonight'],
-  castle:['🏰','The castle','Aim at the gate to break it, then survive the final charge'],ctower:['🏯','Castle towers','Knock out both towers before the gate takes damage'],
+  castle:['🏰','The castle','Shoot the archers on the walls and the gate. The garrison charges out when it breaks'],ctower:['🏯','Castle towers','Knock out both towers before the gate takes damage'],
   boss:['👑','Warlord','A boss. Keep shooting and dodge its slams'],giant:['⛰️','Stone Giant','A boss that throws boulders. Dodge them'],dragon:['🐉','Dragon','Breathes fire down one side of the road. Move to the other'],
   p_meteor:['➕','Recruit','Tap Recruit to turn the nearest enemy group to your side'],p_dome:['🛡️','Dome','Tap Dome to block most losses for a few seconds'],p_rally:['⚡','Thunder','Tap Thunder to strike every enemy in sight']};
 let TS=1,coach=null,coachCd=0,coachScan=0;
@@ -1745,7 +1743,7 @@ function make3d(){
         else if(k==='troll'){add(ogreP,X,0,Z,1.3,Math.sin(t*2)*.15)}
         else if(k==='wisp'){const fl=1+Math.sin(t*14+it.x*20)*.12,y=1.2+Math.sin(t*4+it.x*9)*.3,sc=it.z-S.z>34?.9:1.3;add(wispP,X,y,Z,sc*fl,0,sc*(2-fl));add(wispCore,X,y+.05,Z,sc)}
         else if(k==='shaman'){add(garP,X,0,Z,1.5);add(staffP,X+.75,1.3,Z);add(gemP,X+.75,2.8+Math.sin(t*4)*.12,Z,1+Math.sin(t*8)*.15,t*2)}
-        else if(k==='archer')add(garP,X,0,Z,1);
+        else if(k==='archer')add(garP,X,it.wall?5.9:0,it.wall?Z-1.4:Z,1);
         else if(k==='wolf')add(wolfF[fr(t*2.4,it.x*.5)],X,0,Z,1.1);
         else if(k==='knight')add(eknF[f],X,0,Z,1.3,Math.PI);
         else if(k==='slime'){const sq=1+Math.sin(t*7+it.x*5)*.12,sc=1.5/it.size;add(slimeP,X,0,Z,sc,0,sc*sq)}
@@ -1767,7 +1765,7 @@ function make3d(){
       else if(it.t==='crate'){add(crateP,X,0,Z,1,t*.6);near.push(it)}
     }
     // garrison on the walls
-    if(castle){const left=S.sally+S.def,kk=Math.min(14,Math.ceil(left/Math.max(1,L.def)*14));for(let i=0;i<kk;i++)add(redF[0],-6.5+i*1,5.9,wz(L.len+4)-1.4,1,Math.PI);
+    if(castle){const left=S.sally+S.def,kk=Math.min(14,Math.ceil(left/Math.max(1,L.def)*14));
       castle.door.visible=!S.gateBroken;const fr2=S.gateMax?S.gateHP/S.gateMax:1;castle.door.material.color.set(fr2>.5?0x6b4a2a:fr2>.2?0x5a3d22:0x47301a);
       castle.flags.forEach(f=>f.material.color.set(S.phase==='taken'?0x2f6bff:0xc9352a))}
     // ---- shots
@@ -1809,14 +1807,14 @@ function make3d(){
       if(it.t==='squad'){const p=pj(it.x,it.z,1.9);if(p.on)bubble(p.x,p.y,String(Math.ceil(it.hp)),it.charge?'#8b1e1e':'#e0402e','#fff',Math.max(11,22*p.s));continue}
       if(it.t==='crate'){const p=pj(it.x,it.z,1.7),tc=it.w==='torch';if(p.on)bubble(p.x,p.y,(tc?'🔥 ':'')+TEMP[it.w].name+' '+Math.ceil(it.hp),tc?'#ff8a1f':'#f2b705',tc?'#fff':'#1d1a17',Math.max(10,18*p.s));continue}
       const boss=it.kind==='boss'||it.kind==='giant'||it.kind==='dragon',hy={nest:1.6,golem:4.8,troll:4.6,wisp:2.2,shaman:3.4,tower:6.4,gob:1.25,archer:1.3,wolf:1.1,knight:1.7,slime:1.1,ogre:3.4,boss:3.2,giant:4.6,dragon:6.6}[it.kind]||1.5;
-      const p=pj(it.x,it.z,hy);if(!p.on)continue;
+      const p=pj(it.x,it.z,it.wall?7.4:hy);if(!p.on)continue;
       if(it.kind==='troll'&&!(it.burnT>0)&&it.hp<it.max)bubble(p.x,p.y-16,'+ healing','#2fae5a','#fff',Math.max(10,15*p.s));
       if(boss){hpBar(p.x,p.y,Math.max(70,140*p.s),it.hp/it.max);bubble(p.x,p.y-6,BOSSNAME[it.kind==='boss'?'warlord':it.kind]+' '+Math.ceil(it.hp),'#8b1e1e','#fff',Math.max(12,22*p.s))}
       else if(dz<55&&!['gob','wolf','slime','wisp','spider'].includes(it.kind)){hpBar(p.x,p.y,Math.max(20,46*p.s),it.hp/it.max);if(false){g.font=`${Math.max(10,16*p.s)}px Bungee, sans-serif`;g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#fff';g.fillText(String(Math.ceil(it.hp)),p.x,p.y-4)}}
     }
     if(S.bolts){ // Thunder: jagged bolts from the sky to each target, re-forked every few frames so they crackle
       const fl=Math.floor(performance.now()/55);g.save();g.lineCap='round';g.lineJoin='round';
-      for(const bo of S.bolts){const q=pj(bo.x,bo.z,.6);if(!q.on)continue;const a=Math.min(1,bo.t*3);
+      for(const bo of S.bolts){const q=pj(bo.x,bo.z,bo.y||.6);if(!q.on)continue;const a=Math.min(1,bo.t*3);
         const rn=i=>{const v=Math.sin(bo.sd+fl*7.13+i*12.9898)*43758.5453;return v-Math.floor(v)};
         const x0=q.x+(rn(99)-.5)*W*.35,y0=-20,N=9,pts=[];
         for(let i=0;i<=N;i++){const u=i/N;pts.push([x0+(q.x-x0)*u+(i&&i<N?(rn(i)-.5)*46*(1-u*.4):0),y0+(q.y-y0)*u])}
