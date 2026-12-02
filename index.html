@@ -111,6 +111,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .chip{display:inline-block;font:800 11px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-bottom:6px}
 .chip.p{background:#dfeaff;color:#173a8f}.chip.m{background:#ece3ff;color:#43248f}.chip.e{background:#ffe7a0;color:#5e4000}.chip.x{background:#ffe0da;color:#8a1f12}
 .esub{font:800 13px Nunito,sans-serif;color:#57504a;margin:-2px 0 2px;text-align:left}
+.warn{background:#e0402e!important;color:#fff!important;border-color:#8a1f12!important}
 .erow{display:flex;justify-content:center;gap:22px;margin-top:6px}
 #end .card{max-height:calc(100dvh - 24px);padding:16px 14px}
 #end h2{font-size:clamp(22px,6.4vw,30px);white-space:nowrap}
@@ -1002,10 +1003,11 @@ function setPause(v){
 $('pz').onclick=()=>setPause(!paused);
 $('resume').onclick=()=>setPause(false);
 $('restart').onclick=()=>{setPause(false);startLevel(L.level)};
-$('newrun').onclick=()=>{setPause(false);$('go').onclick()};
+{const el=$('newrun');el.onclick=()=>{if(SAVE&&SAVE.level>1&&!el.dataset.arm){el.dataset.arm=el.textContent;el.textContent='Tap again: lose this save';setTimeout(()=>{if(el.dataset.arm){el.textContent=el.dataset.arm;delete el.dataset.arm}},4000);return}if(el.dataset.arm){el.textContent=el.dataset.arm;delete el.dataset.arm}setPause(false);newRun(false)}}
 addEventListener('keydown',e=>{if(e.key==='p'||e.key==='P'||e.key==='Escape')setPause(!paused)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.phase!=='over')setPause(true)});
 let SAVE=null;try{SAVE=JSON.parse(localStorage.getItem('gr-save')||'null')}catch(e){}
+showBest();
 const META0={gems:0,vet:0,head:0,unit:0,quick:0,life:0,at:0};
 let META=Object.assign({},META0);try{Object.assign(META,JSON.parse(localStorage.getItem('gr-meta')||'{}'))}catch(e){}
 const SHOP=[
@@ -1031,7 +1033,13 @@ function newRun(hard){
   const ks=Object.keys(PERM);for(let i=0;i<(META.head||0);i++)perm[pick(ks)]++;
   startLevel(1);
 }
-$('gohard').onclick=()=>newRun(true);
+// starting a new run replaces your only save, so ask for a second tap first
+function guardNew(id,hard){const el=$(id);el.onclick=()=>{
+  if(SAVE&&SAVE.level>1&&!el.dataset.arm){el.dataset.arm=el.textContent;el.textContent=`Tap again: replaces your level ${SAVE.level} save`;el.classList.add('warn');
+    setTimeout(()=>{if(el.dataset.arm){el.textContent=el.dataset.arm;delete el.dataset.arm;el.classList.remove('warn')}},4000);return}
+  if(el.dataset.arm){el.textContent=el.dataset.arm;delete el.dataset.arm;el.classList.remove('warn')}
+  newRun(hard)}}
+guardNew('gohard',true);
 function showBest(){if(SAVE&&SAVE.level>best){best=SAVE.level;try{localStorage.setItem('gr-best',best)}catch(e){}}$('bestS').textContent='Best level reached: '+best}
 function showStart(){endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();const c=$('cont');if(!SAVE||!SAVE.level)c.style.display='none';else showCont();$('start').classList.add('on')}
 function showCont(){
@@ -1086,7 +1094,7 @@ $('rgo').onclick=()=>{
   try{const o=decode($('rin').value),fx=fixSave(o);perm=fx.perm;DIFF=fx.diff;MPH=fx.mph;RUN={levels:[],hard:!!o.hard,lives:o.lives||0,gems:0};startLevel(Math.max(1,Math.min(200,o.level|0)))}
   catch(e){$('rmsg').textContent="That code didn't work. Check it was copied in full."}
 };
-$('go').onclick=()=>newRun(false);
+guardNew('go',false);
 $('play').onclick=()=>newRun(false);
 $('morebtn').onclick=()=>$('more').classList.toggle('on');
 $('howto').onclick=()=>{META.intro={};saveMeta();$('hmsg').textContent='Tips will show again as you meet things in play.'};
