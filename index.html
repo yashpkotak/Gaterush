@@ -135,6 +135,7 @@ body:has(.ov.on) .coach{display:none}
 #end .card{max-height:calc(100dvh - 24px);padding:16px 14px}
 #end h2{font-size:clamp(22px,6.4vw,30px);white-space:nowrap}
 #end #eb{margin:2px 0 8px;font-size:15px}
+.stars{font:28px/1 Bungee,Impact,sans-serif;letter-spacing:4px;color:#f2b705;text-shadow:0 2px 0 #8a5a00;margin:2px 0 4px;display:none}.stars.on{display:block}.stars i{font-style:normal;color:#d8cfc2;text-shadow:none}.stars .nb{display:inline-block;font:800 11px Nunito,sans-serif;letter-spacing:0;color:#fff;background:#2f6bff;border-radius:999px;padding:3px 8px;vertical-align:middle;margin-left:6px;text-shadow:none}
 #ch{gap:8px}
 #ch .choice{padding:8px 12px;min-height:0}
 #ch .choice b{font-size:15px;overflow-wrap:anywhere}
@@ -146,9 +147,23 @@ body:has(.ov.on) .coach{display:none}
 .lnk{appearance:none;border:0;background:none;font:800 15px Nunito,sans-serif;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:8px 4px;cursor:pointer}
 .choice:focus-visible{outline:4px solid var(--gold)}
 .small{font-size:13px;opacity:.75}
-.btn.ghost{background:#fff;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);font-size:15px;min-height:48px;margin-left:6px}
+.btn.ghost{background:#fff;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);font-size:15px;min-height:48px;margin-left:0}
 #rep{display:none;width:100%;height:150px;margin-top:10px;font:12px/1.35 ui-monospace,Menlo,monospace;border:2px solid var(--ink);border-radius:10px;padding:8px}
 #copied{font-size:13px;font-weight:800;min-height:1.2em;margin:6px 0 0}
+/* start screen polish: full-width buttons sit square in their panel, one-line Continue, aligned level row */
+.more .btn,.more .btn.ghost{margin:0;width:100%}
+.more{display:none;flex-direction:column;gap:10px;padding:12px}.more.on{display:flex}
+.more #rbox .btn{margin-top:8px}.more p:empty,.ov .stack p:empty,#end #eb:empty{display:none}
+#cont{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;gap:2px;padding:8px 16px}
+#cont small{font:800 15px Nunito,sans-serif;opacity:.75;letter-spacing:.02em}
+.tbtn{display:flex;align-items:center;justify-content:center;gap:6px;line-height:1}
+.lvrow{display:flex;align-items:center;gap:8px;justify-content:flex-start;flex-wrap:nowrap;text-align:left}
+.lvrow label{flex:1 1 auto;white-space:nowrap}
+.lvrow input{flex:0 0 84px;width:84px;height:46px;border:3px solid var(--ink);border-radius:12px;box-shadow:0 5px 0 var(--ink);padding:0 6px}
+.lvrow input.bad{border-color:#c62828;box-shadow:0 5px 0 #c62828}
+.lvrow .btn,.more .lvrow .btn{flex:0 0 auto;width:auto;height:46px;min-height:46px;margin:0;padding:0 20px;display:flex;align-items:center}
+#lvmsg{margin:-2px 0 0;text-align:left;line-height:1.35}#lvmsg.err{color:#c62828;opacity:1;font-weight:800}
+@media (display-mode: standalone){html,body{height:100vh;background:#14203a}#wrap{bottom:auto;height:100vh}} /* iPhone home-screen app: fill to the very bottom */
 </style>
 <script src="three.min.js"></script>
 </head>
@@ -246,7 +261,7 @@ body:has(.ov.on) .coach{display:none}
   </div></div>
 
   <div class="ov" id="end"><div class="card">
-    <h2 id="et"></h2><p id="eb"></p>
+    <h2 id="et"></h2><div id="stars" class="stars"></div><p id="eb"></p>
     <div class="choices" id="ch"></div>
     <button class="btn" id="eb2"></button><div class="erow"><button class="lnk" id="cp">Copy run report</button><button class="lnk" id="endq">Save &amp; quit</button></div>
     <p id="copied" aria-live="polite"></p>
@@ -361,7 +376,7 @@ const CH={swap:{name:'Swapping gates',tip:'Gates flip sides, so time your pick'}
   slide:{name:'Rockslides',tip:'A row of boulders with one gap. Find it'},
   golem:{name:'Stone golems',tip:'Golems slam the road like a boss. Dodge the red zones'},
   moon:{name:'Blood moon',tip:'Monsters are faster and tougher tonight'},moat:{name:'Moat',tip:'A narrow bridge right before the castle'}};
-const UNL={blade:2,flank:3,slam:4,tower:5,bridge:6,ctower:7,wall:8,ice:9,moat:10,bomber:14,shaman:18,night:22,catapult:26,troll:30,wisp:34,geyser:38,iron:46,nest:54,worm:62,slide:70,golem:78,moon:86};
+const UNL={blade:2,flank:3,slam:4,tower:5,bridge:6,ctower:7,wall:8,ice:9,moat:10,bomber:14,shaman:18,night:22,catapult:26,troll:30,wisp:34,geyser:38,iron:46,nest:54,slide:70,golem:78,moon:86};
 const CHORDER=Object.keys(UNL);
 function pickCh(level){
   if(location.hash==='#dbg'&&window.__force)return {list:window.__force.slice(),fresh:null}; // test hook
@@ -406,7 +421,7 @@ function report(){
   RUN.levels.filter(l=>!(l.result==='quit'&&!l.gates.length)).slice(-15).forEach(l=>{
     const dur=Math.round(l.time||0), loss=Object.entries(l.loss).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(', ')||'none';
     const kills=Object.entries(l.kills).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(', ')||'none';
-    lines.push(`L${l.level} ${l.world} (${l.boss}) · threat ×${(l.diff||1).toFixed(2)}: ${l.result==='won'?'WON':'LOST - '+l.result} in ${dur}s`);
+    lines.push(`L${l.level} ${l.world} (${l.boss}) · threat ×${(l.diff||1).toFixed(2)}: ${l.result==='won'?'WON'+(l.stars?' '+'★'.repeat(l.stars)+'☆'.repeat(3-l.stars):''):'LOST - '+l.result} in ${dur}s`);
     lines.push(`  Soldiers: start ${l.startN}, peak ${l.peak}, end ${Math.max(0,l.endN)}${l.castleAt!=null?', at castle '+l.castleAt:''}`);
     if(l.mix)lines.push(`  Army mix at castle: ${l.mix}${l.gateT!=null?' · gate broken at '+l.gateT+'s':''}`);
     if(l.ch)lines.push(`  Challenges: ${l.ch}`);
@@ -437,6 +452,7 @@ function build(level){
   const segs=level<15?Math.min(11,6+level*2):shape==='gauntlet'?14:shape==='sprint'?8:10+Math.floor(Math.random()*3), items=[];
   const GR=1+.005*Math.max(0,level-10); // 4. armies keep growing slowly with level
   let z=40, n=10, prevBad=false, muls=0;const segN=[];
+  const forkAt=level>=12?(shape==='gauntlet'?[Math.floor(segs/3),Math.floor(segs*2/3)]:[Math.floor(segs/2)]):[]; // road forks: risky side vs safe side
   for(let i=0;i<segs;i++){if(window.__seg)window.__seg(i);segN.push({z,n:Math.max(n,12+perm.recruit*10+(NL-1)*4)}); // reseed per stretch so a changed difficulty can't reshuffle later stretches
     // gate pair: one good / one bad, or both bad sometimes
     const r=Math.random(),nm=muls>=3;let ops,guard=-1;
@@ -456,6 +472,21 @@ function build(level){
       if(i>=2&&opts.length&&Math.random()<Math.min(.8,.5+.2*DIFF))segCh=[pick(opts)];if(i===2&&CHS.fresh&&opts.includes(CHS.fresh))segCh=[CHS.fresh];
       if(false){const o2=opts.filter(c=>c!==segCh[0]&&c!=='bridge');if(o2.length)segCh.push(pick(o2))}} // two at once when you're dominating
     const SC=c=>!!(segCh&&segCh.includes(c));
+    if(forkAt.includes(i)){
+      // the road splits: one side has a pack, spikes and a crate before a big reward; the other is clear with a small one
+      const ramp=Math.min(1,(i+1)/4),hpF=(2+NL*1.6*ramp+i)*(1+(M-1)*Math.min(1,i/8))*(1+(DIFF-1)*.7);
+      const rs=Math.random()<.5?0:1,sx=rs?1:-1,fz=z+5*GAP,flen=24*GAP;
+      items.push({t:'fork',z:fz,len:flen,rs,done:false});
+      CUR_LF=1/(1+(M-1)*.35*Math.min(1,i/8));
+      const k=5+Math.floor(NL/2);for(let j=0;j<k;j++)items.push(mon('gob',fz+R(8,10)*GAP+(j%3)*1.1,sx*(.3+.55*((j*7)%k)/k),hpF*1.1,.09,1.6,{lane:rs}));
+      items.push(mon('ogre',fz+12*GAP,sx*.55,hpF*6,.2,1.4,{lane:rs}));
+      [.35,.8].forEach(x=>items.push(mon('archer',fz+16*GAP,sx*x,hpF*1.5,.1,0,{shootT:R(.6,1.3),lane:rs}))); // shoot them down: nothing in a fork is unavoidable and unkillable
+      {const w=pick(['rapid','triple','fire']),hp=Math.round(TEMP[w].hp*1.5+NL*4);items.push({t:'crate',w,z:fz+5*GAP,x:sx*.55,hp,max:hp})}
+      const big=n<260?{k:'x',v:2}:{k:'+',v:Math.round(FLAT(i,2.4,3)*GR)},small={k:'+',v:Math.round(FLAT(i,.5,.7)*GR)};
+      const fo=rs?[small,big]:[big,small];items.push({t:'gate',z:fz+20*GAP,ops:fo,done:false,fork:true,swT:9});
+      n=Math.max(5,apply(small,n)*.9);
+      z+=36*GAP;continue;
+    }
     // threats between gates: more kinds unlock as you climb, more of them per gap
     const ramp=Math.min(1,(i+1)/4);
     CUR_LF=1/(1+(M-1)*.35*Math.min(1,i/8));
@@ -519,9 +550,9 @@ function build(level){
       for(const f of grp){const c=cap*(f.kind==='nest'?2.5:1)*(f.iron?.5:(f.kind==='knight'||f.shield)?.4:1);if(f.hp>c){f.max=Math.max(1,Math.round(f.max*c/f.hp));f.hp=Math.max(1,Math.round(c))}}}
     // boss: about (8+threat) seconds of a typical army's arrows; dodging opens weak-spot windows that cut that sharply.
     // Each boss attack that lands costs a fixed number of soldiers, so three or four careless hits can still lose the level.
-    var nExp=Math.max(n,12+perm.recruit*10+(NL-1)*4);var bossHP=edps(nExp)*(8+DIFF),bossK=Math.max(5,Math.round(nExp*(.2+.025*DIFF)));
+    var nExp=Math.max(n,12+perm.recruit*10+(NL-1)*4);var bossHP=edps(nExp)*(8+DIFF),bossK=Math.max(5,Math.round(nExp*(.2+.025*DIFF))),guardHP=Math.max(4,edps(nExp)*.45);
   }
-  return {nExp,bossHP,bossK,arm:Math.sqrt(M),items,len:z+24,def,gate,level,shape,ch:CHS.list,fresh:CHS.fresh,ice:has('ice'),ctow:has('ctower'),slam:has('slam'),night:has('night'),cata:has('catapult'),worm:has('worm'),moon:has('moon')};
+  return {nExp,bossHP,bossK,guardHP,arm:Math.sqrt(M),items,len:z+24,def,gate,level,shape,ch:CHS.list,fresh:CHS.fresh,ice:has('ice'),ctow:has('ctower'),slam:has('slam'),night:has('night'),cata:has('catapult'),worm:has('worm'),moon:has('moon')};
 }
 
 let scT=0;
@@ -550,7 +581,7 @@ function startLevel(level){if(level>best){best=level;try{localStorage.setItem('g
     const c={};L.items.forEach(it=>{const k=it.t==='mon'?it.kind:it.t;c[k]=(c[k]||0)+1});
     const small=(c.gob||0)+(c.wolf||0)*1.2+(c.slime||0)*1.5+(c.squad||0)*3, big=(c.ogre||0)*3+(c.knight||0)*1.5;
     const road=big>small*.6?'<b>Knights</b> (lots of ogres and knights; cavalry suffers here)':'<b>Cavalry</b> or <b>archers</b> (mostly goblins, wolves and squads)';
-    const bossTip={warlord:'Knights soak the Warlord',giant:'Knights soak the Stone Giant, dodge his boulders',dragon:'Dodge or Dome the dragon fire'}[S.bossType];
+    const bossTip={warlord:'Dodge its slams, shoot down its guards',giant:'Dodge its boulders, find the gap in rock volleys',dragon:'Dodge its fire and dives'}[S.bossType]+'. Every dodge opens its weak spot';
     S.scoutHTML=(L.ch.length?'Today: '+L.ch.map(c=>`<b>${CH[c].name}</b> (${CH[c].tip.toLowerCase()})`).join(', ')+'. ':'')+`Scouts: road favours ${road}. Castle: <b>${L.def}</b> shield infantry charge (<b>cavalry</b> tramples them) + ${BOSSNAME[S.bossType]}. ${bossTip}.`;
     const bs={warlord:'Knights',giant:'Knights',dragon:'Dome'}[S.bossType];
     if(L.fresh){scoutChip(`New: <b>${CH[L.fresh].name}</b> · ${CH[L.fresh].tip}`);if(!(META.seen||[]).includes(L.fresh)){META.seen=(META.seen||[]).concat(L.fresh);saveMeta()}}
@@ -648,7 +679,7 @@ function thunder(){
     const x=f.t==='wall'?(f.side?.5:-.5):f.x;
     if(S.bolts.length<16)S.bolts.push({x,z:f.z,y:f.wall?6:.6,t:.55,sd:Math.random()*1e4});
     if(f.t==='wall'){f.hp-=dmg*.6;if(f.hp<=0){f.done=true;pop('Wall smashed!','#c9971a');kills++}continue}
-    hitFoe({dmg:f===S.boss&&!STAG(f)?dmg*.35:dmg/(f===S.boss?2.5:1),meteor:true,big:true,hits:new Set()},f);if(f.done)kills++;else f.stun=1;
+    hitFoe({dmg:f===S.boss?dmg*.15:dmg,meteor:true,big:true,hits:new Set()},f);if(f.done)kills++;else f.stun=1;
   }
   if(S.mustered&&!S.gateBroken&&L.len+4-S.z<range){const gd=Math.min(Math.round(dmg*.5/L.arm*(HM('msiege')?1.5:1)),Math.round(S.gateMax*.25));S.gateHP=Math.max(0,S.gateHP-gd);S.bolts.push({x:0,z:L.len+4,t:.55,sd:7});pop('Gate −'+gd,'#d8461f')}
   if(!S.bolts.length)S.bolts.push({x:S.x+R(-.3,.3),z:S.z+R(12,30),t:.55,sd:3});
@@ -779,7 +810,7 @@ function update(dt){
       const bt=S.bossType;
       if(bt==='warlord')S.boss=mon('boss',castleZ+7,0,L.bossHP,.3,1.3+NL*.08,{castle:true,lf:1/Math.sqrt(M)});
       if(bt==='giant')S.boss=mon('giant',castleZ+7,0,L.bossHP*1.1,.36,.9,{castle:true,throwT:1.5,lf:1/Math.sqrt(M)});
-      if(bt==='dragon')S.boss=mon('dragon',castleZ-1,0,L.bossHP,.35,0,{castle:true,brT:1.5,st:'idle',lf:1/Math.sqrt(M)});
+      if(bt==='dragon')S.boss=mon('dragon',castleZ-1,0,L.bossHP*.8,.35,0,{castle:true,brT:1.5,st:'idle',lf:1/Math.sqrt(M)});
       L.items.push(S.boss);pop('The '+BOSSNAME[bt]+' appears!','#8b1e1e');S.shake=.4;
     }
   }
@@ -807,7 +838,7 @@ function update(dt){
   }
   // boss slams: a red zone flashes, then the boss hits it
   const gol=L.items.find(f=>f.kind==='golem'&&!f.done&&f.z-S.z<40&&f.z-S.z>2);
-  if(gol||(L.slam&&S.boss&&!S.boss.done&&S.boss.kind!=='dragon'&&S.boss.z-S.z<45)){
+  if(!(S.tele&&S.tele.src==='dive')&&(gol||((L.slam||(S.boss&&S.boss.kind==='boss'))&&S.boss&&!S.boss.done&&S.boss.kind!=='dragon'&&S.boss.z-S.z<45))){
     if(!S.tele){S.slT=(S.slT==null?1.2:S.slT)-dt;if(S.slT<=0){const zs=[[-1,-.25],[.25,1],[-.4,.4]],mine=zs.filter(z=>S.x>=z[0]&&S.x<=z[1]),zz=Math.random()<.7&&mine.length?pick(mine):pick(zs);S.tele={x0:zz[0],x1:zz[1],st:'warn',t:HM('mlook')?1.4:1}}}
     else{S.tele.t-=dt;if(S.tele.st==='warn'&&S.tele.t<=0){S.tele.st='hit';S.tele.t=.55;S.shake=.5;boom((S.tele.x0+S.tele.x1)/2,3,'#8b1e1e',14);
         const bossSlam=!gol&&S.boss&&!S.boss.done;
@@ -815,7 +846,7 @@ function update(dt){
         else{const loss=dome(Math.max(3,Math.ceil(bossSlam?L.bossK:S.n*Math.min(.7,HZ()*.28))));S.n-=loss;lost(bossSlam?'boss slams':'stone golems',loss);pop('−'+loss,'#e0402e');boom(S.x,0,'#8b1e1e',18);
           if(S.n<=0)return lose('The boss slammed your army.')}}
       else if(S.tele.st==='hit'&&S.tele.t<=0){S.tele=null;S.slT=Math.max(1.3,2.6-NL*.1)}}
-  } else if(!(S.tele&&S.tele.src&&!S.mustered))S.tele=null;
+  } else if(!(S.tele&&S.tele.src&&(!S.mustered||S.tele.src==='dive')))S.tele=null;
   fire(dt);
 
   // move foes, contact damage
@@ -833,6 +864,13 @@ function update(dt){
       if(Math.abs(z0)<1.2&&f.erupt&&!f.hit&&Math.abs(S.x-f.x)<.28+crowdR(S.n)*.3){f.hit=true;const loss=dome(Math.max(2,Math.ceil(S.n*HZ()*.15)));S.n-=loss;lost('lava geysers',loss);pop('−'+loss,'#ff6a1f');boom(f.x,0,'#ff8a1f',14);S.shake=.3;
         if(S.n<=0)return lose('A lava geyser burned your army.')}
       continue}
+    if(f.t==='fork'){
+      const zr=f.z-S.z;
+      if(!f.warned&&zr<45){f.warned=true;pop(`The road splits! ${f.rs?'Right':'Left'}: danger, bigger reward`,'#8b1e1e')}
+      if(S.z>f.z+f.len){f.done=true;S.forkSq=0;continue}
+      if(S.z>=f.z){if(f.lock==null)f.lock=S.x<0?0:1;S.forkSq=1;const lo=f.lock?.42:-.72,hi=f.lock?.72:-.42;S.x=Math.max(lo,Math.min(hi,S.x));if(S.tx!=null)S.tx=Math.max(lo,Math.min(hi,S.tx))}
+      continue;
+    }
     if(f.t==='bridge'){
       if(S.z>f.z+f.len){f.done=true;continue}
       if(S.z>=f.z&&Math.abs(S.x)>f.hw){S.fall=(S.fall||0)+S.n*.9*HZ()*(HM('mbridge')?.35:1)*dt;const k=Math.floor(S.fall);if(k>0){S.fall-=k;S.n-=k;lost('fell off bridges',k)}
@@ -859,8 +897,16 @@ function update(dt){
       continue;
     }
     if(f.kind==='dragon'){
-      f.x=Math.sin(S.t*.8)*.45;
       f.brT-=dt;
+      if(f.st==='dive'){const te=S.tele;if(!te||te.src!=='dive'){f.st='idle';f.brT=1.4;continue}
+        te.t-=dt;
+        if(te.st==='warn'){f.x+=((te.x0+te.x1)/2-f.x)*Math.min(1,dt*4);if(te.t<=0){te.st='hit';te.t=.6;f.hz=f.z;f.z=S.z+3.5;S.shake=.5;boom((te.x0+te.x1)/2,4,'#ff6a1f',16);
+          if(S.x>=te.x0&&S.x<=te.x1){const loss=dome(Math.max(3,Math.ceil(L.bossK*(HM('mfire')?.6:1))));S.n-=loss;lost('dragon dives',loss);pop('−'+loss,'#ff6a1f');boom(S.x,0,'#ff8a1f',20);if(S.n<=0)return lose('The Dragon dived on your army.')}
+          else stagger(f)}}
+        else if(te.t<=0){S.tele=null;f.z=f.hz||f.z;f.st='idle';f.brT=Math.max(1.2,2.4-NL*.05)}
+        continue}
+      f.x=Math.sin(S.t*.8)*.45;
+      if(f.st==='idle'&&f.brT<=0&&!S.tele&&(f.na=(f.na||0)+1)%2===0){const c=Math.max(-.62,Math.min(.62,S.x));f.st='dive';S.tele={x0:c-.34,x1:c+.34,st:'warn',t:HM('mlook')?1.6:1.15,src:'dive'};pop('Dragon dive! Move out','#ff6a1f');continue}
       if(f.st==='idle'&&f.brT<=0){f.st='warn';f.brT=1.1;S.fireLane={side:S.x<0?0:1,st:'warn'}}
       else if(f.st==='warn'&&f.brT<=0){f.st='burn';f.brT=.55;S.fireLane.st='burn';
         if((S.x<0?0:1)!==S.fireLane.side)stagger(f);
@@ -880,7 +926,12 @@ function update(dt){
       if(f.kind==='shaman'&&z0<60&&z0>5){f.sumT-=dt;if(f.sumT<=0){f.sumT=2.2;for(let j=0;j<3;j++)L.items.push(mon('gob',f.z-1.5-j*.8,Math.max(-.85,Math.min(.85,f.x+(j-1)*.3)),f.gh,.1,R(3.5,5)));boom(f.x,z0,'#a05cff',8)}}
       if(f.kind==='wolf')f.x=Math.max(-.85,Math.min(.85,f.x+Math.sin(S.t*4+f.zig)*dt*1.3));
       if(f.kind==='archer'&&z0<45&&z0>2){f.shootT-=dt;if(f.shootT<=0){f.shootT=(f.wall?2.2:1.8)/Math.sqrt(Math.max(1,DIFF));S.earr.push({castle:!!f.wall,x0:f.x,z0:f.z,x1:S.x+R(-.1,.1),t:0,dur:f.wall?.9:.8,k:Math.max(1,Math.round((1+Math.floor(NL/5))*Math.sqrt(Math.max(1,DIFF))*(f.wall?.6:1)))})}}
-      if(f.kind==='giant'&&z0>4){f.throwT-=dt;if(f.throwT<=0){f.throwT=Math.max(1.6,3-NL*.06);L.items.push({t:'boulder',gb:true,z:f.z-1,x:S.x<0?-.5:.5,spd:12,w:.36,hp:1,done:false})}}
+      if(f.kind==='boss'&&z0>6){f.gdT=(f.gdT==null?2.5:f.gdT)-dt;if(f.gdT<=0){f.gdT=5;pop('The Warlord calls his guards!','#8b1e1e');
+        const gh=L.guardHP;for(const x of [-.55,0,.55])L.items.push(mon('knight',f.z-2.5,x,gh,.1,2.4,{castle:true,guard:true,lf:L.bossK*.25/(gh*.65)}))}}
+      // Stone Giant: a big boulder at your side, then a volley of small rocks with one gap to slip through
+      if(f.kind==='giant'&&z0>4){f.throwT-=dt;if(f.throwT<=0){f.throwT=Math.max(1.8,3-NL*.06);f.tn=(f.tn||0)+1;
+        if(f.tn%2)L.items.push({t:'boulder',gb:true,z:f.z-1,x:S.x<0?-.5:.5,spd:12,w:.36,hp:1,done:false});
+        else{const gap=Math.floor(Math.random()*3);pop('Rock volley! Find the gap','#8a7a66');[-.62,0,.62].forEach((x,i)=>{if(i!==gap)L.items.push({t:'boulder',gs:true,z:f.z-1,x,spd:10,w:.24,hp:1,done:false})})}}}
     }
     if(f.kind==='golem'&&f.z-S.z<.9){f.done=true;if(Math.abs(f.x-S.x)<f.w+crowdR(S.n)*.8){const loss=dome(Math.max(3,Math.ceil(S.n*HZ()*.18)));S.n-=loss;lost('stone golems',loss);pop('−'+loss,'#e0402e');S.shake=.5;boom(S.x,0,'#8a7a66',18);
       if(S.n<=0)return lose('A stone golem crushed your army.')}continue}
@@ -895,7 +946,7 @@ function update(dt){
         f.done=true;
 
         const eh=f.t==='mon'?f.hp*(f.lf||1):f.hp;
-        let loss=f.horde?Math.ceil(eh*.8*meleeMult(f)):f.t==='boulder'?Math.max(3,Math.ceil((f.gb?L.bossK:S.n*.2)*(HM('mboulder')?.5:1))):Math.ceil((f.t==='squad'?f.hp:eh*(LOSS[f.kind]||1))*meleeMult(f));
+        let loss=f.horde?Math.ceil(eh*.8*meleeMult(f)):f.t==='boulder'?Math.max(3,Math.ceil((f.gb?L.bossK:f.gs?L.bossK*.5:S.n*.2)*(HM('mboulder')?.5:1))):Math.ceil((f.t==='squad'?f.hp:eh*(LOSS[f.kind]||1))*meleeMult(f));
         if(f.kind==='boss'||f.kind==='giant')loss=Math.ceil(L.bossK*2.5*Math.max(.15,f.hp/f.max)); // a wounded boss hits softer // a boss that reaches you is a crushing blow
         loss=dome(Math.max(f.t==='boulder'?0:2,Math.ceil(loss*(f.t==='boulder'||f.kind==='boss'||f.kind==='giant'?1:HZ())*(1-.3*Math.min(1,perm.shield))*(HM('ephalanx')?.75:1))));
         S.n-=loss;lost(srcOf(f),loss);pop('−'+loss,'#e0402e');boom(f.x,0,'#e0402e',16);S.shake=.3;
@@ -926,7 +977,7 @@ function update(dt){
   }
   // bullets: each arrow is checked only against things near the army
   const nearF=[],nearG=[];
-  for(const it of L.items){if(it.done||it.t==='spikes'||it.t==='boulder'||it.t==='blade'||it.t==='bridge'||it.t==='geyser')continue;const d=it.z-S.z;if(d<-3||d>80)continue;(it.t==='gate'?nearG:nearF).push(it)}
+  for(const it of L.items){if(it.done||it.t==='spikes'||it.t==='boulder'||it.t==='blade'||it.t==='bridge'||it.t==='geyser'||it.t==='fork')continue;const d=it.z-S.z;if(d<-3||d>80)continue;(it.t==='gate'?nearG:nearF).push(it)}
   const cand=nearG.concat(nearF);
   for(const b of S.bul){
     const pz=b.z;b.z+=60*dt;b.x+=b.vx*dt;
@@ -1003,9 +1054,12 @@ function win(){
       return}
     if(k){perm[k]++;S.log.upgrade=PERM[k].name}startLevel(nl)};
   let gemTxt='';if(RUN&&RUN.hard){const gm=1+Math.floor(NL/3);META.gems+=gm;RUN.gems=(RUN.gems||0)+gm;saveMeta();gemTxt=` +${gm} ${gm===1?'gem':'gems'} (${META.gems} total).`}
-  showEnd('Castle captured!',`${S.n} soldiers survived.${gemTxt}`,'');
+  const keepP=S.n/Math.max(1,S.log.peak),st=keepP>=.7?3:keepP>=.4?2:1,stOld=(META.stars||{})[L.level]||0;S.log.stars=st;
+  if(st>stOld){META.stars=Object.assign({},META.stars||{},{[L.level]:st});saveMeta()}
+  $('stars').innerHTML='★'.repeat(st)+'<i>'+'★'.repeat(3-st)+'</i>'+(st>stOld&&stOld?'<span class="nb">New best</span>':'');$('stars').classList.add('on');
+  showEnd('Castle captured!',`${S.n} of ${S.log.peak} soldiers survived (${Math.round(keepP*100)}%).${st<3?` Keep ${st===1?'40% for 2 stars, ':''}70% for 3 stars.`:''}${gemTxt}`,'');
 }
-function lose(msg){if(!S.mustered)ADAPT=Math.max(.75,ADAPT*.9);S.phase='over';S.n=Math.max(0,S.n);S.log.result=msg;S.log.endN=0;S.log.time=S.t;$('ch').innerHTML='';
+function lose(msg){$('stars').classList.remove('on');if(!S.mustered)ADAPT=Math.max(.75,ADAPT*.9);S.phase='over';S.n=Math.max(0,S.n);S.log.result=msg;S.log.endN=0;S.log.time=S.t;$('ch').innerHTML='';
   if(RUN&&RUN.hard){
     RUN.lives--;
     if(RUN.lives<=0){
@@ -1038,15 +1092,16 @@ const INTRO={gate:['🚪','Gates','Blue gates help, red gates hurt. Steer throug
   wisp:['👻','Wisps','Arrows only hit them up close. Dodge or use Dome'],geyser:['🌋','Lava geysers','They erupt in a rhythm. Pass between bursts'],
   iron:['🛡️','Ironclads','Armoured goblins. Your cannon and Recruit work best'],nest:['🕷️','Spider nest','Keeps releasing spiders. Shoot the nest to stop them'],
   spider:['🕷️','Spiders','Fast swarmers from a nest'],golem:['🗿','Stone golem','It slams red zones. Steer clear'],slide:['🪨','Rockslide','A row of boulders. Find the gap'],
-  rock:['☄️','Catapult','The red zone shows where a rock lands. Move out'],worm:['🪱','Sandworm','A red zone follows you, then stops. Step out before it strikes'],
+  fork:['🔀','Road fork','The red side has danger and a bigger reward. Once you enter a side, you stay on it'],rock:['☄️','Catapult','The red zone shows where a rock lands. Move out'],dive:['🐉','Dragon dive','The dragon swoops on the red zone. Move out to open its weak spot'],worm:['🪱','Sandworm','A red zone follows you, then stops. Step out before it strikes'],
   slam:['💢','Boss slam','A red zone flashes, then gets hit. Move out'],ice:['🧊','Icy road','Your army slides a little'],
   night:['🌙','Night march','You can see only a short way ahead'],moon:['🩸','Blood moon','Monsters are faster and tougher tonight'],
   castle:['🏰','The castle','Shoot the archers on the walls and the gate. The garrison charges out when it breaks'],ctower:['🏯','Castle towers','Knock out both towers before the gate takes damage'],
-  boss:['👑','Warlord','Dodge its slams: each miss opens its weak spot for 2.5x damage'],giant:['⛰️','Stone Giant','Dodge its boulders: each miss opens its weak spot for 2.5x damage'],dragon:['🐉','Dragon','Fire comes down your side. Move across: each miss opens its weak spot'],
+  boss:['👑','Warlord','Dodge its slams to open its weak spot. Shoot down the guards it calls'],giant:['⛰️','Stone Giant','Dodge its big boulder to open its weak spot. Rock volleys leave one gap'],dragon:['🐉','Dragon','Fire comes down your side, then it dives at you. Dodge to open its weak spot'],
   p_meteor:['➕','Recruit','Tap Recruit to turn the nearest enemy group to your side'],p_dome:['🛡️','Dome','Tap Dome to block most losses for a few seconds'],p_rally:['⚡','Thunder','Tap Thunder to strike every enemy in sight']};
 let TS=1,coach=null,coachCd=0,coachScan=0;
 const seen=k=>!!(META.intro&&META.intro[k]);
 function introKey(it){
+  if(it.t==='fork')return 'fork';
   if(it.t==='gate')return it.ops.some(o=>o.k==='u')?'unit':it.ops.some(o=>o.k==='?')?'mystery':'gate';
   if(it.t==='mon'){if(it.bomb)return 'bomb';if(it.iron)return 'iron';if(it.flank)return 'flank';if(it.horde)return 'horde';if(it.kind==='tower')return it.castle?'ctower':'tower';return it.kind}
   if(it.t==='squad')return it.castle?null:'squad';
@@ -1070,7 +1125,7 @@ function coachTick(dt){ // real-time
   if((coachScan-=dt)>0)return;coachScan=.15;
   $('hand').classList.toggle('on',L.level===1&&!seen('drag'));
   if(S.t>1){for(const k of ['ice','night','moon'])if(L[k]&&!seen(k))return showCoach(k)}
-  if(S.tele&&!seen(S.tele.src==='rock'?'rock':S.tele.src==='worm'?'worm':'slam'))return showCoach(S.tele.src==='rock'?'rock':S.tele.src==='worm'?'worm':'slam');
+  {const tk=S.tele&&(S.tele.src==='rock'?'rock':S.tele.src==='dive'?'dive':'slam');if(tk&&!seen(tk))return showCoach(tk)}
   if(S.mustered&&!seen('castle'))return showCoach('castle');
   for(const it of L.items){if(it.done)continue;const d=it.z-S.z;if(d<16||d>40)continue;const k=introKey(it);if(k&&!seen(k))return showCoach(k,it)}
   if(S.boss&&!S.boss.done&&S.boss.z-S.z<40&&!seen(S.boss.kind))return showCoach(S.boss.kind,S.boss);
@@ -1139,7 +1194,9 @@ function guardNew(id,hard){const el=$(id);el.onclick=()=>{
   newRun(hard)}}
 guardNew('gohard',true);
 // replay any level up to your best, with the powers you have now; your best level is kept
-$('lvgo').onclick=()=>{const n=Math.max(1,Math.min(best,Math.round(+$('lvpick').value||1)));$('lvpick').value=n;
+$('lvgo').onclick=()=>{const raw=$('lvpick').value.trim(),n=Math.round(+raw);
+  if(!raw||!Number.isFinite(n)||n<1)return lvErr('Enter a level number from 1 to '+best+'.');
+  if(n>best)return lvErr(`You haven't reached level ${n} yet. Your best is level ${best}.`);
   if(SAVE&&SAVE.run&&SAVE.run.hard){$('lvmsg').textContent='Not available in a hardcore run.';return}
   if(SAVE){const fx=fixSave(SAVE);perm=fx.perm;RUN=SAVE.run||{levels:[]};ADAPT=fx.adapt;MPH=fx.mph}else{perm=Object.assign({},PERM0);RUN={levels:[],hard:false,lives:0,gems:0};ADAPT=1;MPH=1}
   startLevel(n)};
@@ -1148,7 +1205,7 @@ function showBest(){ // best = the highest level you've actually played (older s
 function showStart(){endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();const c=$('cont');if(!SAVE||!SAVE.level)c.style.display='none';else showCont();$('start').classList.add('on')}
 function showCont(){
   $('play').style.display=SAVE&&SAVE.level?'none':'';
-  if(!SAVE||!SAVE.level)return;const c=$('cont');c.style.display='';c.textContent='Continue · Level '+SAVE.level;
+  if(!SAVE||!SAVE.level)return;const c=$('cont');c.style.display='';c.innerHTML='Continue<small>Level '+SAVE.level+'</small>';
   if(SAVE.run&&SAVE.run.hard)c.textContent+=' ♥'+SAVE.run.lives;
   c.onclick=()=>{const fx=fixSave(SAVE);perm=fx.perm;RUN=SAVE.run||{levels:[]};ADAPT=fx.adapt;MPH=fx.mph;startLevel(SAVE.level)};
 }
@@ -1200,7 +1257,11 @@ $('rgo').onclick=()=>{
 };
 guardNew('go',false);
 $('play').onclick=()=>newRun(false);
-$('morebtn').onclick=()=>{$('more').classList.toggle('on');$('lvpick').max=best;$('lvpick').value=Math.min(best,SAVE&&SAVE.level||best);$('lvmsg').textContent=`Any level from 1 to ${best}. Your powers come with you.`};
+$('morebtn').onclick=()=>{$('more').classList.toggle('on');$('lvpick').max=best;$('lvpick').value=Math.min(best,SAVE&&SAVE.level||best);lvInfo()};
+function starTot(){const m=META.stars||{};let t=0;for(const k in m)if(+k<=best)t+=m[k];return t}
+function lvErr(m){$('lvmsg').textContent=m;$('lvmsg').classList.add('err');$('lvpick').classList.add('bad')}
+function lvInfo(){$('lvmsg').classList.remove('err');$('lvpick').classList.remove('bad');const rv=Math.round(+$('lvpick').value);if(rv>best)return lvErr(`You haven't reached level ${rv} yet. Your best is level ${best}.`);const v=Math.max(1,Math.min(best,rv||1)),sv=(META.stars||{})[v]||0;$('lvmsg').textContent=`Any level from 1 to ${best}. Level ${v}: ${sv?'★'.repeat(sv)+'☆'.repeat(3-sv):'no stars yet'}. Stars: ${starTot()} of ${best*3}.`}
+$('lvpick').oninput=lvInfo;
 $('howto').onclick=()=>{META.intro={};saveMeta();$('hmsg').textContent='Tips will show again as you meet things in play.'};
 $('endq').onclick=()=>{ // leave from the level-end screen; a win saves you at the next level (power pick skipped)
   if(S){const won=S.log.result==='won';persist(won?L.level+1:L.level);if(won)S.log.upgrade=S.log.upgrade||'none (quit)'}
@@ -1695,6 +1756,13 @@ function make3d(){
     const len=L.len+40;
     const road=new T.Mesh(new T.PlaneGeometry(10.4,len+40),lam(L.ice?0xc9e2ee:WR.road));road.rotation.x=-Math.PI/2;road.position.set(0,.02,-(len/2)+15);road.receiveShadow=true;lvl.add(road);
     [-5.3,5.3].forEach(x=>{const c=new T.Mesh(B(.5,.35,len+40),lam(WR.edge));c.position.set(x,.17,-(len/2)+15);c.receiveShadow=true;lvl.add(c)});
+    for(const fk of L.items){if(fk.t!=='fork')continue;const zc=wz(fk.z+fk.len/2);
+      const wall=new T.Mesh(B(.55,1.1,fk.len),lam(0x8a7d6b));wall.position.set(0,.55,zc);wall.castShadow=true;lvl.add(wall);
+      const cap=new T.Mesh(B(.75,.18,fk.len),lam(0x6f6455));cap.position.set(0,1.15,zc);lvl.add(cap);
+      const tint=new T.Mesh(new T.PlaneGeometry(XS-.3,fk.len),new T.MeshBasicMaterial({color:0xc0392b,transparent:true,opacity:.22,depthWrite:false}));tint.rotation.x=-Math.PI/2;tint.position.set((fk.rs?1:-1)*(XS/2),.06,zc);lvl.add(tint);
+      const post=new T.Mesh(B(.25,3,.25),lam(0x5a3a1c));post.position.set(0,1.5,wz(fk.z)+.5);lvl.add(post);
+      const sign=new T.Mesh(B(2.2,1,.15),lam(0xc0392b));sign.position.set((fk.rs?1:-1)*.9,2.6,wz(fk.z)+.5);lvl.add(sign);
+      const sign2=new T.Mesh(B(2.2,1,.15),lam(0x3c8d3c));sign2.position.set((fk.rs?-1:1)*.9,2.6,wz(fk.z)+.5);lvl.add(sign2)}
     for(const b of L.items){if(b.t!=='bridge')continue;const hw=b.hw*XS,zc=wz(b.z+b.len/2),wm=new T.MeshBasicMaterial({color:0x3d8fd1}),wd=5.8-hw;
       [-1,1].forEach(sd=>{const w=new T.Mesh(new T.PlaneGeometry(wd,b.len),wm);w.rotation.x=-Math.PI/2;w.position.set(sd*(hw+wd/2),.05,zc);lvl.add(w);
         const rail=new T.Mesh(B(.18,.5,b.len),lam(0x7a4a18));rail.position.set(sd*hw,.3,zc);lvl.add(rail)});
@@ -1756,16 +1824,16 @@ function make3d(){
     if(built!==L)buildLevel();
     const az=wz(S.z),ax=wx(S.x),moving=S.phase==='run',t=S.t;
     // ---- army
-    const n=Math.max(0,Math.min(S.n,MAXS)),sp=spacing(S.n),mix=S.mix;
-    for(let i=0;i<n;i++){const s=sol[i],sl=SL[i],tx=ax+sl[0]*sp,tz=az+sl[1]*sp;
+    const n=Math.max(0,Math.min(S.n,MAXS)),sp=spacing(S.n),mix=S.mix,kx=S.forkSq?Math.min(1,1.7/armyR(S.n)):1,kz=Math.min(2.2,1/kx); // in a fork the army files into a column that fits its lane
+    for(let i=0;i<n;i++){const s=sol[i],sl=SL[i];
       // offsets relative to the army, so soldiers never fall behind at speed
       if(i>=prevN){s.ox=0;s.oz=0}
-      s.ox+=(sl[0]*sp-s.ox)*.15;s.oz+=(sl[1]*sp-s.oz)*.15;s.x=ax+s.ox;s.z=az+s.oz;
+      s.ox+=(sl[0]*sp*kx-s.ox)*.15;s.oz+=(sl[1]*sp*kz-s.oz)*.15;s.x=ax+s.ox;s.z=az+s.oz;
       const u=utype(s.h,mix),f=moving?fr(t*1.7,s.ph):0,bob=moving?Math.abs(Math.sin((t*1.7+s.ph)*Math.PI*2))*.035:0;
       add(army[u][f],s.x,bob,s.z,u==='cav'?1.05:1)}
     prevN=n;
-    blob.visible=S.n>0;if(blob.visible){const r=armyR(S.n)+.4;blob.position.set(ax,.05,az);blob.scale.set(r,r*.85,1)}
-    if(S.n>0)add(hero[moving?fr(t*1.7,.3):0],ax,0,az-armyR(S.n)-.9,1.45);
+    blob.visible=S.n>0;if(blob.visible){const r=armyR(S.n)+.4;blob.position.set(ax,.05,az);blob.scale.set(r*kx,r*.85*kz,1)}
+    if(S.n>0)add(hero[moving?fr(t*1.7,.3):0],ax,0,az-armyR(S.n)*kz-.9,1.45);
     // ---- road objects
     const near=[];
     for(const it of L.items){
@@ -1826,12 +1894,12 @@ function make3d(){
     tele.visible=!!S.tele;if(S.tele){const x0=wx(S.tele.x0),x1=wx(S.tele.x1);tele.position.set((x0+x1)/2,.08,wz(S.z+6));tele.scale.set(x1-x0,16,1);tele.material.opacity=S.tele.st==='warn'?.2+.2*Math.sin(t*24):.75;tele.material.color.set(S.tele.st==='warn'?0xe0281e:0x78140a);const te=S.tele;if(te.T0==null||te.stp!==te.st){te.T0=Math.max(.01,te.t);te.stp=te.st}const f=Math.max(0,Math.min(1,1-te.t/te.T0)),cx=(x0+x1)/2,zz=wz(S.z+3);
       if(te.st==='warn'){ // something is coming down on the red zone
         if(te.src==='rock')add(boulderP,cx,1.2+Math.pow(1-f,2)*30,zz,1.2,0,null,t*5);
-        else if(te.src!=='worm'){hamM.visible=true;hamM.position.set(cx,1+Math.pow(1-f,2)*24,zz);hamM.rotation.z=(1-f)*.7}}
+        else if(te.src!=='worm'&&te.src!=='dive'){hamM.visible=true;hamM.position.set(cx,1+Math.pow(1-f,2)*24,zz);hamM.rotation.z=(1-f)*.7}}
       else{ringM.visible=true;const rr=1.2+f*7;ringM.scale.set(rr,rr,1);ringM.position.set(cx,.14,zz);ringM.material.opacity=.85*(1-f);
         if(te.src==='worm'){wormM.visible=true;wormM.position.set(cx,-7.2+Math.sin(f*Math.PI)*7.4,zz);wormM.rotation.y=t*2}
         else if(te.src==='rock')add(boulderP,cx,1.2-f*1.1,zz,1.2,0,null,0);
         else{hamM.visible=true;hamM.position.set(cx,1+f*f*3,zz);hamM.rotation.z=0}}}
-    if(!S.tele||S.tele.st==='warn'){ringM.visible=false;wormM.visible=false}if(!S.tele||(S.tele.src==='rock'||S.tele.src==='worm'))hamM.visible=false;
+    if(!S.tele||S.tele.st==='warn'){ringM.visible=false;wormM.visible=false}if(!S.tele||(S.tele.src==='rock'||S.tele.src==='worm'||S.tele.src==='dive'))hamM.visible=false;
     lane.visible=!!(S.fireLane&&S.boss);if(lane.visible){const bz=wz(S.boss.z),l=Math.abs(bz-az)+4;lane.position.set(S.fireLane.side?2.5:-2.5,.07,(az+bz)/2);lane.scale.set(1,l,1);lane.material.opacity=S.fireLane.st==='warn'?.18+.15*Math.sin(t*20):.75;lane.material.color.set(S.fireLane.st==='warn'?0xff6a1f:0xffb020)}
     for(const p of pools){p.m.count=p.n;p.m.visible=p.n>0;p.m.instanceMatrix.needsUpdate=true;p.n=0}
     // ---- camera
@@ -1844,6 +1912,7 @@ function make3d(){
     // ---- labels on the 2D overlay
     near.sort((a,b)=>a.z-b.z);
     let lab=0;
+    let bossLab=null;
     for(const it of near){if(lab>24)break;const dz=it.z-S.z;if(dz>(DARK()&&it.w!=='torch'?48:75))continue;lab++;
       if(it.t==='wall'){const p=pj(it.side?.5:-.5,it.z,3.4);if(p.on)hpBar(p.x,p.y,Math.max(30,70*p.s),Math.max(0,it.hp/it.max));continue}
       if(it.t==='squad'){const p=pj(it.x,it.z,1.9);if(p.on)bubble(p.x,p.y,String(Math.ceil(it.hp)),it.charge?'#8b1e1e':'#e0402e','#fff',Math.max(11,22*p.s));continue}
@@ -1851,9 +1920,10 @@ function make3d(){
       const boss=it.kind==='boss'||it.kind==='giant'||it.kind==='dragon',hy={nest:1.6,golem:4.8,troll:4.6,wisp:2.2,shaman:3.4,tower:6.4,gob:1.25,archer:1.3,wolf:1.1,knight:1.7,slime:1.1,ogre:3.4,boss:3.2,giant:4.6,dragon:6.6}[it.kind]||1.5;
       const p=pj(it.x,it.z,it.wall?7.4:hy);if(!p.on)continue;
       if(it.kind==='troll'&&!(it.burnT>0)&&it.hp<it.max)bubble(p.x,p.y-16,'+ healing','#2fae5a','#fff',Math.max(10,15*p.s));
-      if(boss){hpBar(p.x,p.y,Math.max(70,140*p.s),it.hp/it.max);bubble(p.x,p.y-6,STAG(it)?'Weak spot! ×2.5':BOSSNAME[it.kind==='boss'?'warlord':it.kind]+' '+Math.ceil(it.hp),STAG(it)?'#f2b705':'#8b1e1e',STAG(it)?'#1d1a17':'#fff',Math.max(12,22*p.s))}
+      if(boss){bossLab=[p.x,p.y,p.s,it]} // drawn after everything else so nothing covers it
       else if(dz<55&&!['gob','wolf','slime','wisp','spider'].includes(it.kind)){hpBar(p.x,p.y,Math.max(20,46*p.s),it.hp/it.max);if(false){g.font=`${Math.max(10,16*p.s)}px Bungee, sans-serif`;g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#fff';g.fillText(String(Math.ceil(it.hp)),p.x,p.y-4)}}
     }
+    if(bossLab){const [bx,by,bs,it]=bossLab;hpBar(bx,by,Math.max(70,140*bs),it.hp/it.max);bubble(bx,by-6,STAG(it)?'Weak spot! ×2.5':BOSSNAME[it.kind==='boss'?'warlord':it.kind]+' '+Math.ceil(it.hp),STAG(it)?'#f2b705':'#8b1e1e',STAG(it)?'#1d1a17':'#fff',Math.max(12,22*bs))}
     if(S.bolts){ // Thunder: jagged bolts from the sky to each target, re-forked every few frames so they crackle
       const fl=Math.floor(performance.now()/55);g.save();g.lineCap='round';g.lineJoin='round';
       for(const bo of S.bolts){const q=pj(bo.x,bo.z,bo.y||.6);if(!q.on)continue;const a=Math.min(1,bo.t*3);
