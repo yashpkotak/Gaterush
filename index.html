@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Triumph Road">
 <meta name="theme-color" content="#14203a">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-180.png?v=triumph">
+<link rel="apple-touch-icon" href="icon-180.png?v=triumph2">
 <title>Triumph Road</title>
 <style>html,body{overscroll-behavior:none;-webkit-touch-callout:none}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -83,7 +83,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .coach .ct{display:flex;flex-direction:column;line-height:1.25}
 .coach b{font:17px Bungee,sans-serif}
 .coach span{font-weight:700;font-size:15px}
-.coach{overflow:hidden}.coach .cbar{position:absolute;left:0;bottom:0;height:4px;background:var(--gold,#f2b705);width:100%;transform-origin:left}
+.coach{overflow:hidden;pointer-events:auto;cursor:pointer}.coach .cbar{position:absolute;left:0;bottom:0;height:4px;background:var(--gold,#f2b705);width:100%;transform-origin:left}
 .coach .ctap{margin-top:4px;font:800 11px Nunito,sans-serif;opacity:.55;letter-spacing:.04em;text-transform:uppercase}
 .hand{position:absolute;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 120px);display:none;flex-direction:column;align-items:center;pointer-events:none;color:#fff;font:18px Bungee,sans-serif;text-shadow:0 2px 4px rgba(0,0,0,.6)}
 .hand.on{display:flex}.hand p{margin:4px 0 0}
@@ -131,7 +131,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <div class="scout" id="scout"></div>
   </div>
 
-  <div class="coach" id="coach" role="status" aria-live="polite"><div class="ci" id="coachI"></div><div class="ct"><b id="coachN"></b><span id="coachT"></span><small class="ctap">Tap to close</small></div><i class="cbar" id="coachBar"></i></div>
+  <div class="coach" id="coach" role="status" aria-live="polite"><div class="ci" id="coachI"></div><div class="ct"><b id="coachN"></b><span id="coachT"></span><small class="ctap">Tap this card to close</small></div><i class="cbar" id="coachBar"></i></div>
   <div class="hand" id="hand"><div class="hf">👆</div><p>Drag to steer</p></div>
   <div class="abil" id="abil">
     <button class="ab" id="ab-meteor" aria-label="Recruit"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2" fill="#fff"/><path d="M2.5 20c0-4 2.5-6.5 5.5-6.5s5.5 2.5 5.5 6.5z" fill="#fff"/><path d="M15 12h7M18.5 8.5v7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>Recruit<span class="cd"></span><span class="t"></span></button>
@@ -140,7 +140,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   </div>
 
   <div class="ov on title" id="start"><div class="tcard">
-    <div class="logo" aria-label="Triumph Road"><svg viewBox="0 -46 400 336" role="img">
+    <div class="logo" aria-label="Triumph Road"><svg viewBox="0 -98 400 388" role="img">
       <defs>
         <linearGradient id="lgGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset=".40" stop-color="#ffe46b"/><stop offset=".41" stop-color="#ffc21a"/><stop offset="1" stop-color="#ff8000"/></linearGradient>
         <linearGradient id="lgShield" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b97ff"/><stop offset="1" stop-color="#1c3f9e"/></linearGradient>
@@ -148,7 +148,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
         <linearGradient id="lgSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eef3f9"/><stop offset=".5" stop-color="#b8c6d8"/><stop offset="1" stop-color="#7c8ca3"/></linearGradient>
         <linearGradient id="lgBlade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9bbd0"/></linearGradient>
         <g id="lgAv"><path d="M55.16234459454158 147.99506995865892 58.842702062907264 168.51396541502663 47.55866795767277 171.35801131626357 53.73551018898159 217.64296116517056 37.80408175930098 221.91183076193803 28.79661011930223 176.18944828922687 17.550905023086855 179.22635148138798 13.487102944023917 156.37796401024917Z"/><path d="M113.89527077320699 162.84123947854886Q114.4064310591101 166.64128408488108 114.30076914834014 169.80509953683963Q114.19510723757017 172.9689149887982 113.42153295068644 175.70177379753534Q112.64795866380271 178.4346326062725 111.16487769772534 180.8661298948554Q109.68179673164798 183.2976271834383 107.43811890693627 185.63303546301918L119.41585355925974 205.0522751705075L102.59925354211433 211.67915145742654L93.85516036809341 191.72574070014946L89.08855501507405 192.56531736665036L91.11901145963581 212.92580779274132L74.49875306095687 215.16146997962605Q73.1978510438294 204.02765121225292 71.89072981884053 192.99386909326188Q70.58360859385164 181.96008697427084 69.32135834044203 170.82106899250962Q68.64502811302062 165.2080406954231 67.9818045595967 159.6924494395246Q67.31858100617279 154.1768581836261 66.79685783362281 148.54303302898722Q69.33209453190517 146.91240648637586 71.84900773574063 145.73064505788673Q74.3659209395761 144.5488836293976 76.95131005276117 143.72991149816946Q79.53669916594625 142.9109393669413 82.23871182855959 142.37387993050098Q84.94072449117292 141.83682049406065 87.8009550062944 141.45207862934095Q92.20725607013021 140.8593681890971 96.53009902154295 141.8402852554751Q100.8529419729557 142.8212023218531 104.4352468287418 145.46413353945073Q108.01755168452789 148.10706475704836 110.54682766644508 152.42924458067347Q113.07610364836228 156.75142440429855 113.89527077320699 162.84123947854886ZM96.78898741156686 166.72948018342754Q96.51374725761904 164.68330231847943 95.83988517990716 163.03794506315253Q95.16602310219527 161.39258780782563 94.12924832507514 160.2672478564109Q93.09247354795501 159.1419079049962 91.70261607692478 158.60966303838467Q90.31275860589454 158.0774181717731 88.57342923859095 158.3113828192378Q87.80039396423378 158.41536710699987 87.08239379609137 158.63594848185886Q86.36439362794897 158.85652985671783 85.7014285660213 159.1937083186737L87.52084171007346 177.40018540985233L88.44848403930204 177.27540426453783Q90.11050987916994 177.05183804584937 91.75842665762829 176.28456927904472Q93.40634343608663 175.51730051224004 94.62775429709916 174.2122024278003Q95.8491651581117 172.90710434336054 96.48290970980823 171.0362552782441Q97.11665426150475 169.16540621312768 96.78898741156686 166.72948018342754Z"/><path d="M142.27679782529236 138.70913474510985 143.49953213933696 205.78753895850375 127.18598383153702 208.21690123147144 121.71197420168886 141.78474552930115Z"/><path d="M199.56085302498457 150.9961637818413Q199.66764966583747 154.63223618443334 199.52321279128745 159.0133652092441Q199.3787759167374 163.39449423405486 198.89215060809914 168.08074483600188Q198.40552529946092 172.76699543794894 197.55216882975145 177.58696371382598Q196.69881236004196 182.406931989703 195.34734354370616 186.8726917693063Q193.99587472737036 191.33845154890963 192.1405207730108 195.25345837804505Q190.2851668186512 199.16846520718047 187.81620287199704 202.11792459175348Q185.34723892534288 205.06738397632645 182.23795746263704 206.80618784280793Q179.12867599993123 208.5449917092894 175.26935216690293 208.65834556358482Q170.74731616052637 208.79116422114308 167.36014383992352 207.04645647360064Q163.97297151932068 205.30174872605824 161.50336124563634 202.25144980978666Q159.033750971952 199.20115089351512 157.39146106188173 195.0938038473252Q155.74917115181148 190.98645680113532 154.75516143659587 186.36828381619716Q153.7611517213803 181.750110831259 153.28764064654382 176.91993604835915Q152.81412957170733 172.08976126545926 152.68279856741523 167.618374932542Q152.48075086850432 160.73931903574623 152.8251877348049 153.86880135774356Q153.16962460110548 146.99828367974092 153.98257989457662 140.1385941973858L172.25263375745342 140.48718965731754Q171.42667295625034 148.23247417197365 170.895249969475 156.04287544374833Q170.36382698269963 163.853276715523 170.59473863859782 171.7150548832896Q170.619273002037 172.5503688136148 170.72609473352142 174.19471113485008Q170.83291646500584 175.8390534560854 171.0487414518364 177.87362221464093Q171.26456643866695 179.9081909731965 171.6197185627679 182.03702449935383Q171.97487068686888 184.16585802551117 172.5336057067123 185.91987326370472Q173.09234072655576 187.67388850189826 173.84672105397016 188.782836827611Q174.60110138138455 189.89178515332375 175.57567810689673 189.8631604426431Q176.70618710849087 189.82995577825352 177.5631097551046 188.45237792184244Q178.42003240171832 187.07480006543136 179.03584900850612 184.79450154472198Q179.65166561529392 182.51420302401263 180.07185364159844 179.5511513615462Q180.49204166790295 176.5880996990798 180.7490814288787 173.38394742257958Q181.00612118985444 170.17979514607939 181.12672020925848 166.97965032907445Q181.24731922866252 163.77950551206953 181.30294089066984 161.02387569385593Q181.3585625526772 158.26824587564232 181.33548811417506 156.15424800462785Q181.3124136756729 154.04025013361334 181.28210652083627 153.008391749094Q181.16953708858588 149.17577489230777 180.96023158270896 145.3705885633639Q180.75092607683206 141.56540223442002 180.44488449732862 137.78764643331849L198.68896079891687 137.2517918493765Q199.3559189303749 144.01883565794844 199.56085302498457 150.9961637818413Z"/><path d="M272.20821791048013 136.8837980839677 265.0415516058186 208.77955440255027 247.23072598933797 208.87846217447876 249.27571681641433 170.88538593443488 239.72858827242158 201.1227969157951 232.87307583400863 200.78198001171376 228.08066501260112 173.08007788326313 226.42111927278506 204.89084670426666 208.39122784008174 204.68355570198693 212.54345702611744 136.87068785058824 232.61348560525687 136.88409474023206 238.9438342785321 169.78112762671924 251.25216284305873 135.84198277490077Z"/><path d="M326.52726052946093 168.22475209871578Q325.9266500320296 172.9550327940562 324.340271985684 176.47000584041268Q322.7538939393384 179.9849788867692 320.45334219784127 182.46778485307146Q318.1527904563442 184.95059081937376 315.28043833071644 186.51841098786338Q312.4080862050887 188.086231156353 309.25796810856946 188.9002794209666Q306.1078500120502 189.7143276855802 302.8254351860595 189.8674024383772Q299.54302036006874 190.02047719117425 296.4416878469227 189.67624854128044L293.55628071493317 212.40110219106026L275.5270864150077 210.11190963480658Q276.94502253780945 198.944545931374 278.38926419716904 187.8796262190483Q279.8335058565286 176.81470650672264 281.34120421723554 165.55963610331787Q282.17398975093204 159.62003575962552 282.8907075101655 153.6656981247985Q283.607425269399 147.71136048997147 284.6073515573094 141.6938783070634Q289.7948673113997 140.4695697416317 294.86473771032297 140.17181100312237Q299.9346081092463 139.87405226461306 305.19634721823746 140.5421427960519Q308.17542009612214 140.92039993517537 311.07709471402853 141.908229328853Q313.9787693319349 142.89605872253065 316.53918179026334 144.55906113403267Q319.0995942485917 146.2220635455347 321.1895240046001 148.49427968817295Q323.27945376060853 150.7664958308112 324.63503691469714 153.71352646785593Q325.9906200687858 156.66055710490065 326.534478104646 160.27257737559535Q327.07833614050617 163.88459764629002 326.52726052946093 168.22475209871578ZM309.13870664179024 167.70166954317045Q309.54117759367716 164.53189381948872 308.238954815717 162.55790183625055Q306.9367320377569 160.5839098530124 304.499308774033 160.2744267391841Q303.6868343527918 160.17126570124134 302.79465453152505 160.2314162490064Q301.90247471025833 160.29156679677146 301.0977302431801 160.4371470910286L298.8254357922358 174.61780579287552Q299.3547016848001 174.78411137889935 299.8576620408066 174.8479729738163Q300.3606223968131 174.91183456873324 300.90227201097395 174.98060859402844Q302.29508530453046 175.1574560876446 303.66547778228016 174.7368331409432Q305.0358702600299 174.31621019424176 306.1811078400038 173.34670332587814Q307.32634541997766 172.37719645751451 308.114880675717 170.96598282726484Q308.9034159314563 169.55476919701516 309.13870664179024 167.70166954317045Z"/><path d="M371.9531121230575 224.9711721336883 352.5875084406284 222.39961017309784 356.77803153355154 200.078351858711 347.9736499786048 198.3627552242917 343.3197321095784 219.39175351392475 326.17032803733423 216.05006963470808 340.8439297899519 148.49425386470443 358.8583314847047 153.10628926499976 350.9594241278188 187.52589433888215 359.4575663243326 189.18181804688683 366.7923344325378 151.9478668648311 384.13515597302944 155.92822164062287Z"/></g>
-      </defs>
+      </defs><path d="M20 190 Q90 70 200 64 Q310 70 380 190Z" fill="#4f9d3f" stroke="#14183a" stroke-width="4" stroke-linejoin="round"/><path d="M60 150 Q120 84 200 78 Q150 92 110 150Z" fill="#6dbb55"/><g stroke="#14183a" stroke-width="4" stroke-linejoin="round"><path d="M190 64 Q196 96 176 128 Q156 162 104 214 L296 214 Q244 162 224 128 Q204 96 210 64Z" fill="#dcc08f"/></g><path d="M200 70 Q204 100 192 128 Q178 160 176 206" fill="none" stroke="#fff7e0" stroke-width="5" stroke-dasharray="11 11" stroke-linecap="round"/><g transform="translate(0 -52)">
 <g stroke="#14183a" stroke-width="4" stroke-linejoin="round">
       <path d="M200 -40 V-12" /><path d="M200 -40 L232 -32 L200 -22Z" fill="#ffc21a"/>
       <rect x="140" y="40" width="36" height="76" fill="#b9c4d4"/><rect x="140" y="40" width="12.6" height="76" fill="#d7dee8" stroke="none"/><rect x="140" y="40" width="36" height="76" fill="none"/><path d="M134 40 L158.0 0 L182 40Z" fill="#2f6bea"/><path d="M149.0 16 L158.0 0 L167.0 16 Q162.0 20 158.0 15 Q154.0 20 149.0 16Z" fill="#fff"/><rect x="153.0" y="54" width="10" height="16" rx="5" fill="#1c2a55"/><rect x="224" y="40" width="36" height="76" fill="#b9c4d4"/><rect x="224" y="40" width="12.6" height="76" fill="#d7dee8" stroke="none"/><rect x="224" y="40" width="36" height="76" fill="none"/><path d="M218 40 L242.0 0 L266 40Z" fill="#2f6bea"/><path d="M233.0 16 L242.0 0 L251.0 16 Q246.0 20 242.0 15 Q238.0 20 233.0 16Z" fill="#fff"/><rect x="237.0" y="54" width="10" height="16" rx="5" fill="#1c2a55"/>
@@ -159,7 +159,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
       
     </g>
     <path d="M140 42 Q158 34 176 42 M224 42 Q242 34 260 42" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>
-<path d="M128 118 Q200 96 272 118 Q200 128 128 118Z" fill="#eaf4ff" stroke="#14183a" stroke-width="4" stroke-linejoin="round"/>
+</g>
       <use href="#lgAv" fill="#0a0c22" stroke="#0a0c22" stroke-width="16" stroke-linejoin="round" transform="translate(0 12)" opacity=".5"/>
       <use href="#lgAv" fill="#b34f00" stroke="#14183a" stroke-width="13" stroke-linejoin="round" transform="translate(0 8)"/>
       <use href="#lgAv" fill="#b34f00" stroke="#b34f00" stroke-width="5" stroke-linejoin="round" transform="translate(0 4)"/>
@@ -313,7 +313,7 @@ let NL=1; // numbers stop growing after level 10; later levels add challenges in
 const CH={swap:{name:'Swapping gates',tip:'Gates flip sides, so time your pick'},blade:{name:'Swinging blades',tip:'Steer around the blades'},
   flank:{name:'Flankers',tip:'Goblins charge in from the road edges'},slam:{name:'Boss slams',tip:'A red zone flashes, then the boss slams it. Move out'},
   tower:{name:'Archer towers',tip:'Steer close to shoot them down, or stay away'},bridge:{name:'Narrow bridges',tip:'Stay in the middle or soldiers fall'},
-  ctower:{name:'Castle towers',tip:'Knock out both towers before the gate takes damage'},wall:{name:'Shield walls',tip:'They block arrows. Go around'},
+  ctower:{name:'Castle towers',tip:'Knock out both towers before the gate takes damage'},wall:{name:'Shield walls',tip:'Smash them with arrows, or take the other side'},
   ice:{name:'Icy road',tip:'Your army slides a little'},bomber:{name:'Bombers',tip:'Shoot them before they reach you, or use Dome'},
   shaman:{name:'Shamans',tip:'They keep summoning goblins. Kill them fast or Recruit them'},night:{name:'Night march',tip:'You can only see a short way ahead'},
   catapult:{name:'Catapults',tip:'A red zone flashes where a rock will land. Move out'},
@@ -454,7 +454,7 @@ function build(level){
       if(SC('troll')){items.push(mon('troll',z+R(17,22)*GAP,X(.5),hpBase*7,.17,1.6,{burnT:0}))}
       if(SC('wisp')){const k=3+Math.floor(NL/4),wz=z+R(16,20)*GAP;for(let j=0;j<k;j++)items.push(mon('wisp',wz+j*2*GAP,X(.75),hpBase*1.4,.1,4.5))}
       if(SC('geyser')){const gz=z+R(11,15)*GAP;[-.5,0,.5].forEach((x,j)=>items.push({t:'geyser',z:gz+j*3*GAP,x,ph:R(0,2.6),done:false}))}
-      if(SC('wall')){const sd=Math.random()<.5?0:1,wz0=z+R(15,19)*GAP;items.push({t:'wall',z:wz0,side:sd,spd:1.5,done:false});
+      if(SC('wall')){const sd=Math.random()<.5?0:1,wz0=z+R(15,19)*GAP;items.push({t:'wall',z:wz0,side:sd,spd:1.5,done:false,hp:Math.round(hpBase*3),max:Math.round(hpBase*3)});
         items.push(mon('archer',wz0+2.5,(sd?1:-1)*R(.35,.7),hpBase*1.5,.1,0,{shootT:R(.6,1.3)}))}
     }
     z+=36*GAP;
@@ -840,11 +840,16 @@ function update(dt){
       if(it.done||it===b.skip)continue;
       if(it.kind==='wisp'&&it.z-S.z>34)continue;
       if(it.t==='geyser')continue;
-      if(it.t==='wall'){if(Math.abs(it.z-b.z)<1.3&&(b.x<0?0:1)===it.side){b.dead=true;boom(b.x,it.z-S.z,'#cfd6de',1);break}continue}
+      if(it.t==='wall'){if(Math.abs(it.z-b.z)<1.3&&(b.x<0?0:1)===it.side){if(!(b.big&&b.hits&&b.hits.has(it))){if(b.big&&b.hits)b.hits.add(it);it.hp-=(b.big?6:1)*(b.dmg||1)*(b.hot?1.5:1);boom(b.x,it.z-S.z,'#cfd6de',1);
+          if(it.hp<=0&&!it.done){it.done=true;pop('Wall smashed!','#c9971a');boom(it.side?.5:-.5,it.z-S.z,'#9aa3ad',22);S.shake=.2;S.log.kills['shield walls']=(S.log.kills['shield walls']||0)+1}}if(!b.big){b.dead=true;break}}continue}
       if(it.t==='blade'||it.t==='bridge')continue;
       if(it.t==='gate'){
         if(pz<it.z&&b.z>=it.z&&!b.big){
           const op=it.ops[b.x<0?0:1];
+          if(op.k==='u'){ // unit gates: shooting raises the bonus soldiers
+            if(op.cap==null)op.cap=(op.add||0)+Math.max(5,Math.round((op.add||0)*.5));
+            op.acc=(op.acc||0)+.1;while(op.acc>=1){op.acc--;if((op.add||0)<op.cap)op.add=(op.add||0)+1}
+          }
           if(op.k==='+'||op.k==='-'){
             if(op.cap==null)op.cap=op.k==='+'?op.v+Math.max(5,Math.round(op.v*.5)):5;
             op.acc=(op.acc||0)+.1;
@@ -933,7 +938,7 @@ const INTRO={gate:['🚪','Gates','Blue gates help, red gates hurt. Steer throug
   ogre:['👹','Ogres','Tough and hit hard. Dome helps'],squad:['🚩','Enemy squad','A rival army. Recruit can turn it to your side'],
   horde:['💥','Horde','A big wave. Shoot it down or use Dome'],spikes:['📍','Spike traps','Steer around them'],boulder:['🪨','Boulder','Rolls at you. Steer aside or use Dome'],
   blade:['🪚','Swinging blade','Time your path past it'],bridge:['🌉','Narrow bridge','Stay in the middle or soldiers fall'],
-  wall:['🧱','Shield wall','Blocks arrows and crushes its half of the road. Take the other side'],tower:['🗼','Archer tower','Steer close to shoot it down, or stay away'],
+  wall:['🧱','Shield wall','Crushes its half of the road. Shoot it down or take the other side'],tower:['🗼','Archer tower','Steer close to shoot it down, or stay away'],
   flank:['↔️','Flankers','Goblins charging in from the road edges'],bomb:['💣','Bombers','Explode on contact. Shoot them or use Dome'],
   shaman:['🧙','Shaman','Keeps summoning goblins. Kill it fast or Recruit it'],troll:['🧌','Troll','Heals when you stop shooting it. Keep your arrows on it'],
   wisp:['👻','Wisps','Arrows only hit them up close. Dodge or use Dome'],geyser:['🌋','Lava geysers','They erupt in a rhythm. Pass between bursts'],
@@ -961,12 +966,12 @@ function showCoach(k,it,btn){
   if(btn)btn.classList.add('teach');
 }
 function endCoach(){if(!coach)return;if(coach.btn)coach.btn.classList.remove('teach');coach=null;coachCd=2.5;$('coach').classList.remove('on')}
-addEventListener('pointerdown',()=>{if(coach&&coach.t>.6)endCoach()},true);
+$('coach').addEventListener('pointerdown',e=>{e.stopPropagation();if(coach&&coach.t>.4)endCoach()});
 function coachTick(dt){ // real-time
   if(coach){coach.t+=dt;$('coachBar').style.transform=`scaleX(${Math.max(0,1-coach.t/coach.dur)})`;
     if(coach.t>=coach.dur||!S||S.phase==='over')endCoach()} // long enough to read, then out of the way
   else if(coachCd>0)coachCd-=dt;
-  TS+=((coach&&!coach.btn?.3:1)-TS)*Math.min(1,dt*5);
+  TS+=((coach&&!coach.btn&&coach.t<2.5?.5:1)-TS)*Math.min(1,dt*2.5); // ease into a gentle slow-down for the first moments only
   if(!S||S.phase==='over'||paused||coach||coachCd>0)return;
   if((coachScan-=dt)>0)return;coachScan=.15;
   $('hand').classList.toggle('on',L.level===1&&!seen('drag'));
@@ -1669,7 +1674,7 @@ function make3d(){
         if(it.erupt){const e=Math.min(1,(ph-1.8)/.15),h=6.5*e*(1+Math.sin(t*25)*.06);add(lavaCol,X,.3+h/2,Z,1+Math.sin(t*18)*.08,t*3,h);add(lavaCore,X,.3+h*.45,Z,1,0,h*.9);
           for(let j=0;j<6;j++){const q=(t*1.6+j/6)%1;add(emberP,X+Math.sin(j*1.7+t*3)*1.3*q,.5+h*q*1.1,Z+Math.cos(j*2.3+t*2)*1.3*q,1-q*.6)}}}
       else if(it.t==='blade'){add(bladeP,X,1.35,Z,1,0,null,0,t*9);add(chainP,X,4.1,Z,1,0,4.4)}
-      else if(it.t==='wall'){add(wallP,it.side?2.5:-2.5,0,Z,1)}
+      else if(it.t==='wall'){add(wallP,it.side?2.5:-2.5,0,Z,1);near.push(it)}
       else if(it.t==='spikes'){const x0=it.side?.3:-4.7;for(let a=0;a<8;a++)for(let b=0;b<3;b++)add(spikeP,x0+a*.6,.3,Z-b*.7,1)}
       else if(it.t==='crate'){add(crateP,X,0,Z,1,t*.6);near.push(it)}
     }
@@ -1704,6 +1709,7 @@ function make3d(){
     near.sort((a,b)=>a.z-b.z);
     let lab=0;
     for(const it of near){if(lab>24)break;const dz=it.z-S.z;if(dz>(DARK()&&it.w!=='torch'?48:75))continue;lab++;
+      if(it.t==='wall'){const p=pj(it.side?.5:-.5,it.z,3.4);if(p.on)hpBar(p.x,p.y,Math.max(30,70*p.s),Math.max(0,it.hp/it.max));continue}
       if(it.t==='squad'){const p=pj(it.x,it.z,1.9);if(p.on)bubble(p.x,p.y,String(Math.ceil(it.hp)),it.charge?'#8b1e1e':'#e0402e','#fff',Math.max(11,22*p.s));continue}
       if(it.t==='crate'){const p=pj(it.x,it.z,1.7),tc=it.w==='torch';if(p.on)bubble(p.x,p.y,(tc?'🔥 ':'')+TEMP[it.w].name+' '+Math.ceil(it.hp),tc?'#ff8a1f':'#f2b705',tc?'#fff':'#1d1a17',Math.max(10,18*p.s));continue}
       const boss=it.kind==='boss'||it.kind==='giant'||it.kind==='dragon',hy={nest:1.6,golem:4.8,troll:4.6,wisp:2.2,shaman:3.4,tower:6.4,gob:1.25,archer:1.3,wolf:1.1,knight:1.7,slime:1.1,ogre:3.4,boss:3.2,giant:4.6,dragon:6.6}[it.kind]||1.5;
