@@ -112,6 +112,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .chip.p{background:#dfeaff;color:#173a8f}.chip.m{background:#ece3ff;color:#43248f}.chip.e{background:#ffe7a0;color:#5e4000}.chip.x{background:#ffe0da;color:#8a1f12}
 .esub{font:800 13px Nunito,sans-serif;color:#57504a;margin:-2px 0 2px;text-align:left}
 .warn{background:#e0402e!important;color:#fff!important;border-color:#8a1f12!important}
+.lvrow{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;font:800 15px Nunito,sans-serif}
+.lvrow input{width:84px;font:800 17px Nunito,sans-serif;padding:8px;border:2px solid #1d1a17;border-radius:10px;text-align:center}
+.lvrow .btn{margin:0;width:auto;flex:0 0 auto;padding:10px 22px;min-height:0}
 .erow{display:flex;justify-content:center;gap:22px;margin-top:6px}
 #end .card{max-height:calc(100dvh - 24px);padding:16px 14px}
 #end h2{font-size:clamp(22px,6.4vw,30px);white-space:nowrap}
@@ -148,7 +151,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   <div class="abil" id="abil">
     <button class="ab" id="ab-meteor" aria-label="Recruit"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2" fill="#fff"/><path d="M2.5 20c0-4 2.5-6.5 5.5-6.5s5.5 2.5 5.5 6.5z" fill="#fff"/><path d="M15 12h7M18.5 8.5v7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>Recruit<span class="cd"></span><span class="t"></span></button>
     <button class="ab" id="ab-dome" aria-label="Shield dome"><svg viewBox="0 0 24 24"><path d="M2 20a10 10 0 0 1 20 0z" fill="none" stroke="#cfe6ff" stroke-width="2.4"/><path d="M6 20a6 6 0 0 1 12 0" fill="none" stroke="#cfe6ff" stroke-width="1.6" opacity=".7"/></svg>Dome<span class="cd"></span><span class="t"></span></button>
-    <button class="ab" id="ab-rally" aria-label="Rally"><svg viewBox="0 0 24 24"><path d="M6 22V3" stroke="#1d1a17" stroke-width="2.2"/><path d="M6 4h13l-3 4 3 4H6z" fill="#1d1a17"/></svg>Rally<span class="cd"></span><span class="t"></span></button>
+    <button class="ab" id="ab-rally" aria-label="Thunder"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-2 8 10-13h-7z" fill="#1d1a17"/></svg>Thunder<span class="cd"></span><span class="t"></span></button>
   </div>
 
   <div class="ov on title" id="start"><div class="tcard">
@@ -192,6 +195,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <div class="more" id="more">
       <button class="btn ghost sm" id="go">New run</button>
       <button class="btn ghost sm" id="gohard">Hardcore run</button>
+      <div class="lvrow"><label for="lvpick">Play from level</label><input id="lvpick" type="number" inputmode="numeric" min="1" value="1"><button class="btn sm" id="lvgo">Go</button></div>
+      <p class="small" id="lvmsg"></p>
       <button class="btn ghost sm" id="howto">How to play</button>
       <button class="btn ghost sm" id="rcode">Have a save code?</button>
       <div id="rbox" style="display:none;margin-top:8px">
@@ -255,7 +260,7 @@ const PERM={cannon:{name:'Cannon',desc:'Every few seconds a cannonball flies str
             recruit:{name:'Reinforcements',desc:'Start every level with 10 extra soldiers'},
             meteor:{name:'Silver tongue',desc:'Upgrades the Recruit button: it turns 50% more enemies into your soldiers and is ready again much sooner'},
             dome:{name:'Bigger dome',desc:'Upgrades the Dome button: the shield lasts 1 second longer and is ready again a little sooner'},
-            rally:{name:'War cry',desc:'Upgrades the Rally button: it calls in more soldiers each time'},
+            rally:{name:'Storm caller',desc:'Upgrades the Thunder button: its bolts hit harder'},
             pierce:{name:'Piercing arrows',desc:'Each arrow can go through one enemy and hit the one behind it'},
             ricochet:{name:'Ricochet',desc:'When an arrow kills an enemy, it bounces off and hits another one nearby'}};
 // Masteries: permanent powers that each counter one threat. Hold up to 5; a new one can replace an old one.
@@ -266,8 +271,7 @@ const MAST={mblade:{name:'Blade breakers',desc:'Swinging blades kill half as man
   mmedic:{name:'Medics',desc:'Each time you pass a gate, 30% of the soldiers you lost since the previous gate come back'},mdome:{name:'Second dome',desc:'Once per level, Dome is ready again the moment it ends, so you can use it twice in a row'},
   mspike:{name:'Spike boots',desc:'Spike traps kill half as many'},mboulder:{name:'Nimble ranks',desc:'Boulders kill half as many'},
   equarter:{lvl:80,elite:true,name:'Quartermaster',desc:'Weapons and torches from crates last twice as long'},
-  ehymn:{lvl:84,elite:true,name:'Battle hymn',desc:'Using Rally also puts up a shield dome for 3 seconds'},
-  evolley:{lvl:88,elite:true,name:'Gate volley',desc:'Every gate you pass fires a volley that wipes out small monsters ahead'},
+  ehymn:{lvl:84,elite:true,name:'Battle hymn',desc:'Using Thunder also puts up a shield dome for 3 seconds'},
   eiron:{lvl:92,elite:true,name:'Iron will',desc:'The shield dome lasts 50% longer'},
   esurgeon:{lvl:96,elite:true,name:'Field surgeons',desc:'Each time you pass a gate, another 20% of the soldiers you lost come back (on top of Medics)'},
   eballista:{lvl:100,elite:true,name:'Ballistae',desc:'Your cannon fires twice as often (needs the Cannon power)'},
@@ -288,7 +292,9 @@ function fixSave(o){const mph=(o.bal||0)<4?0:(o.mph!=null?o.mph:1);const p=Objec
     let ex=0;for(const k in PMAX){if(p[k]>PMAX[k]){ex+=p[k]-PMAX[k];p[k]=PMAX[k]}}
     if(ex>0){p.pierce=Math.min(2,p.pierce+Math.ceil(ex/8));p.ricochet=Math.min(2,p.ricochet+Math.ceil(ex/14))}
   }
-  d=Math.min(4,Math.max(.7,d));return {perm:p,diff:d,mph}}
+  d=Math.min(4,Math.max(.7,d));if(p.mast)p.mast=p.mast.filter(k=>MAST[k]); // drop retired masteries (Gate volley)
+  const adapt=(o.bal||0)>=6&&o.adapt?Math.min(1.35,Math.max(.75,o.adapt)):1; // older saves start neutral, so the new per-level rise applies straight away
+  return {perm:p,diff:d,mph,adapt}}
 
 // ---------- worlds change every 3 levels
 const WORLDS=[
@@ -390,13 +396,14 @@ function report(){
     lines.push(`  Gates: ${l.gates.join(' | ')||'none'}`);
     lines.push(`  Lost to: ${loss}`);
     lines.push(`  Killed: ${kills}`);
-    if(l.ab)lines.push(`  Hero powers used: Recruit ${l.ab.meteor}${l.recruited?' ('+l.recruited+' won over)':''}, Dome ${l.ab.dome}, Rally ${l.ab.rally}`);
+    if(l.ab)lines.push(`  Hero powers used: Recruit ${l.ab.meteor}${l.recruited?' ('+l.recruited+' won over)':''}, Dome ${l.ab.dome}, Thunder ${l.ab.rally}`);
     if(l.crates.length)lines.push(`  Crates: ${l.crates.join(', ')}`);
     if(l.upgrade)lines.push(`  Chose upgrade: ${l.upgrade}`);
   });
   return lines.join('\n');
 }
-let M=1,Mo=1,DIFF=1,MPH=1; // MPH: phase-in (0→1) of upgrade-matched monster toughness for older saves
+let M=1,Mo=1,DIFF=1,MPH=1,ADAPT=1; // DIFF = BASE(level) × ADAPT: every level is harder on paper; ADAPT quietly nudges it to how you play
+const BASE=l=>Math.min(3.6,1+.018*(l-1)); // MPH: phase-in (0→1) of upgrade-matched monster toughness for older saves
 function build(level){
   { // monsters toughen at ~60% of the rate your weapons multiply your damage, so upgrades still feel like a gain
     NL=Math.min(level,10);const lv=1+.03*Math.max(0,NL-4);
@@ -484,11 +491,11 @@ function build(level){
 let scT=0;
 function scoutChip(h){const sc=$('scout');sc.innerHTML=h;sc.classList.remove('dim');clearTimeout(scT);scT=setTimeout(()=>sc.classList.add('dim'),4500)}
 function persist(level){
-  const at=Date.now();SAVE={level,perm,run:RUN,diff:DIFF,at,bal:5,mph:MPH};
+  const at=Date.now();SAVE={level,perm,run:RUN,diff:DIFF,adapt:ADAPT,at,bal:6,mph:MPH};
   try{localStorage.setItem('gr-save',JSON.stringify(SAVE))}catch(e){}
   cloudSave({level,perm:Object.assign({},perm),diff:DIFF,bal:5,mph:MPH,at,hard:!!(RUN&&RUN.hard),lives:(RUN&&RUN.lives)||0});
 }
-function startLevel(level){endCoach();coachCd=1.5;
+function startLevel(level){endCoach();coachCd=1.5;DIFF=window.__fd||Math.min(4,Math.max(.6,BASE(level)*ADAPT));
   L0=level;{ // same level number = same road, challenges and crates, so a retry is a true retry
     if(!META.seed){META.seed=1+Math.floor(Math.random()*1e9);saveMeta()}
     let t=(META.seed^Math.imul(level,2654435761))>>>0;const rnd=Math.random;
@@ -558,7 +565,7 @@ function fire(dt){
 // ---------- hero powers
 const QF=()=>META.quick?.85:1, DOMEDUR=()=>3.5+1.1*Math.min(4,perm.dome);
 // dome recharge only starts once the dome is gone: at least 10s of exposure between domes
-const AB={meteor:{cd:()=>15/(1+.45*perm.meteor)*QF()*(HM('esergeant')?.6:1)},dome:{cd:()=>DOMEDUR()+Math.max(10,14/(1+.1*perm.dome))*QF()},rally:{cd:()=>26*QF()}};
+const AB={meteor:{cd:()=>15/(1+.45*perm.meteor)*QF()*(HM('esergeant')?.6:1)},dome:{cd:()=>DOMEDUR()+Math.max(10,14/(1+.1*perm.dome))*QF()},rally:{cd:()=>30*QF()}};
 const dome=x=>S.domeT>0?Math.ceil(x*.25):x;
 function useAb(k){if(coach&&coach.k==='p_'+k)endCoach();
   if(!S||S.phase==='over'||paused||S.ab[k]>0)return;
@@ -583,7 +590,28 @@ function useAb(k){if(coach&&coach.k==='p_'+k)endCoach();
     pop('Recruited +'+got+(n>1?' ('+n+' foes)':''),'#2f9a48');
   }
   if(k==='dome'){S.domeT=DOMEDUR()*(HM('eiron')?1.5:1);pop('Shield dome!','#2f7fd0');if(HM('mdome')&&!S.dome2){S.dome2=true;S.ab.dome=DOMEDUR()+.3}}
-  if(k==='rally'){if(HM('ehymn'))S.domeT=Math.max(S.domeT,3);const add=(Math.round((S.n*.12+5+NL*2)*(1+.5*(1-Math.pow(.7,perm.rally))/.3)));addN(add);S.log.peak=Math.max(S.log.peak,S.n);pop('Rally +'+add,'#d99a00');for(let i=0;i<16;i++)boom(S.x+R(-.3,.3),R(-1,1),'#f2b705',1)}
+  if(k==='rally')thunder();
+}
+// Thunder: lightning strikes every enemy in sight. Damage tracks your army's firepower so it keeps up with your build.
+function thunder(){
+  if(HM('ehymn'))S.domeT=Math.max(S.domeT,3);
+  const cd=.6/Math.sqrt(1+S.n/25)/(1+.3*Math.min(perm.rate,2)+.12*Math.max(0,perm.rate-2));
+  const vol=Math.max(1,Math.round(Math.min(7,1+Math.floor(Math.sqrt(S.n)/2))*(1-.35*S.mix.kn)*(1+1.5*S.mix.ar)));
+  const adps=vol*(1+perm.dmg)*(1+.5*perm.flame)/cd;
+  const dmg=Math.round(Math.max((30+NL*12)*Math.sqrt(M)*Math.sqrt(DIFF),adps*4)*(1+.35*perm.rally));
+  const range=DARK()?30:55;let kills=0;S.bolts=[];
+  for(const f of L.items){
+    if(f.done||!(f.t==='mon'||f.t==='squad'||f.t==='wall'))continue;const d=f.z-S.z;if(d<-1||d>range)continue;
+    const x=f.t==='wall'?(f.side?.5:-.5):f.x;
+    if(S.bolts.length<16)S.bolts.push({x,z:f.z,t:.55,sd:Math.random()*1e4});
+    if(f.t==='wall'){f.hp-=dmg*.6;if(f.hp<=0){f.done=true;pop('Wall smashed!','#c9971a');kills++}continue}
+    hitFoe({dmg:f===S.boss?dmg*.35:dmg,meteor:true,big:true,hits:new Set()},f);if(f.done)kills++;else f.stun=1;
+  }
+  if(S.mustered&&!S.gateBroken&&L.len+4-S.z<range){const gd=Math.min(Math.round(dmg*.5/L.arm*(HM('msiege')?1.5:1)),Math.round(S.gateMax*.25));S.gateHP=Math.max(0,S.gateHP-gd);S.bolts.push({x:0,z:L.len+4,t:.55,sd:7});pop('Gate −'+gd,'#d8461f')}
+  if(!S.bolts.length)S.bolts.push({x:S.x+R(-.3,.3),z:S.z+R(12,30),t:.55,sd:3});
+  S.flash=.45;S.shake=.7;
+  for(const b of S.bolts)for(let i=0;i<10;i++)S.fx.push({x:b.x+R(-.06,.06),z:b.z-S.z,vx:R(-1,1),vz:R(-5,5),vy:R(3,10),y:0,life:1,col:pick(['#ffffff','#bfe6ff','#ffe14a'])});
+  pop(kills?'Thunder! '+kills+' down':'Thunder!','#ffd23a');
 }
 function meteorHit(){
   const m=S.met;S.met=null;S.shake=.6;
@@ -620,7 +648,7 @@ function abUI(){
     b.querySelector('.cd').style.height=(S&&c>0?Math.min(100,c/mx*100):0)+'%';
     b.querySelector('.t').textContent=S&&c>0?Math.ceil(c):'';
     b.classList.toggle('ready',!!S&&c<=0&&S.phase!=='over');
-    if(k==='rally'&&S)HINT.rally=S.phase==='run'&&S.n<(S.log.peak||0)*.6;
+    if(k==='rally'&&S)HINT.rally=S.phase==='run'&&L.items.filter(f=>!f.done&&(f.t==='mon'||f.t==='squad')&&f.z-S.z>0&&f.z-S.z<45).length>=6;
     b.classList.toggle('hint',!!S&&c<=0&&S.phase==='run'&&!!HINT[k]);
   }
 }
@@ -662,6 +690,7 @@ function update(dt){
   for(const k in S.ab)S.ab[k]=Math.max(0,S.ab[k]-dt);
   S.domeT=Math.max(0,S.domeT-dt);
   if(S.beam&&(S.beam.t-=dt)<=0)S.beam=null;
+  if(S.flash>0)S.flash-=dt;if(S.bolts){for(const b of S.bolts)b.t-=dt;S.bolts=S.bolts.filter(b=>b.t>0);if(!S.bolts.length)S.bolts=null}
   if(false&&S.t>7&&S.log.ab.meteor===0&&L.items.some(f=>!f.done&&(f.t==='mon'||f.t==='squad')&&f.z-S.z>4&&f.z-S.z<30)){S.mHint=true;pop('Recruit is ready! Tap it','#2f9a48')}
   if(S.met){const m=S.met;m.t+=dt/.5;if(m.tgt&&m.tgt.done){m.rel=Math.max(4,m.z-S.z);m.tgt=null}
     if(m.tgt){m.x=m.tgt.x;m.z=m.tgt.z}else if(m.rel!=null)m.z=S.z+Math.max(4,m.rel);if(m.t>=1)meteorHit()}
@@ -829,7 +858,6 @@ function update(dt){
     else{S.n=Math.max(0,apply(op,S.n));const d=S.n-b;pop((d>=0?'+':'')+d,d>=0?'#2b9de0':'#e0402e')}
     it.hit=side;
     {const o=it.ops[1-side];S.log.gates.push(`${it.ops[side].k==='?'?'?='+label(op):label(op)} (${b}→${S.n}, other ${label(o)})`);if(S.n<b)lost('gates',b-S.n)}
-    if(HM('evolley')){let kv=0;for(const f of L.items){if(f.done||f.t!=='mon'||!['gob','wolf','slime','archer','wisp'].includes(f.kind))continue;const d=f.z-S.z;if(d>1&&d<28){f.done=true;kv++;{const nm=NAMES[f.kind];S.log.kills[nm]=(S.log.kills[nm]||0)+1};boom(f.x,d,'#f2b705',4)}}if(kv)pop('Volley!','#c9971a')}
     if((HM('mmedic')||HM('esurgeon'))&&S.lsg>0&&S.n>0){const h=Math.round(S.lsg*((HM('mmedic')?.3:0)+(HM('esurgeon')?.2:0)));if(h>0){S.n+=h;pop('Medics +'+h,'#2fae5a');S.log.healed=(S.log.healed||0)+h}}S.lsg=0;
     S.log.peak=Math.max(S.log.peak,S.n);
     if(S.n<=0)return lose('A bad gate wiped out your army.');
@@ -895,8 +923,8 @@ function updFx(dt){
 function win(){
   { // read how comfortably you won and adjust the next level
     const keep=S.n/Math.max(1,S.log.peak), was=DIFF;
-    DIFF=Math.min(4,Math.max(.7,DIFF*(DIFF>=3?1.01:keep>.9?(DIFF<1?1.2:DIFF<2?1.15:1.05):keep>.75?(DIFF<1?1.12:DIFF<2?1.06:1.03):keep>.55?(DIFF<1?1.06:DIFF<2?1.03:1.015):1.01))); // every win makes the next level harder
-    S.log.nextDiff=DIFF;if(DIFF>was+.01)S.log.adapt='harder';else if(DIFF<was-.01)S.log.adapt='easier';
+    ADAPT=Math.min(1.35,Math.max(.75,ADAPT*(keep>.9?1.06:keep>.75?1.03:keep>.55?1:keep>.3?.96:.92))); // applied on top of the next level's higher base
+    S.log.nextDiff=Math.min(4,BASE(L.level+1)*ADAPT);
   }
   MPH=Math.min(1,MPH+.2);S.phase='over';S.log.result='won';S.log.endN=S.n;S.log.time=S.t;const nl=L.level+1;
   if(nl>best){best=nl;try{localStorage.setItem('gr-best',best)}catch(e){}}
@@ -923,7 +951,7 @@ function win(){
   let gemTxt='';if(RUN&&RUN.hard){const gm=1+Math.floor(NL/3);META.gems+=gm;RUN.gems=(RUN.gems||0)+gm;saveMeta();gemTxt=` +${gm} ${gm===1?'gem':'gems'} (${META.gems} total).`}
   showEnd('Castle captured!',`${S.n} soldiers survived.${gemTxt}`,'');
 }
-function lose(msg){if(!S.mustered)DIFF=Math.max(.7,DIFF*.9);S.phase='over';S.n=Math.max(0,S.n);S.log.result=msg;S.log.endN=0;S.log.time=S.t;$('ch').innerHTML='';
+function lose(msg){if(!S.mustered)ADAPT=Math.max(.75,ADAPT*.9);S.phase='over';S.n=Math.max(0,S.n);S.log.result=msg;S.log.endN=0;S.log.time=S.t;$('ch').innerHTML='';
   if(RUN&&RUN.hard){
     RUN.lives--;
     if(RUN.lives<=0){
@@ -961,7 +989,7 @@ const INTRO={gate:['🚪','Gates','Blue gates help, red gates hurt. Steer throug
   night:['🌙','Night march','You can see only a short way ahead'],moon:['🩸','Blood moon','Monsters are faster and tougher tonight'],
   castle:['🏰','The castle','Aim at the gate to break it, then survive the final charge'],ctower:['🏯','Castle towers','Knock out both towers before the gate takes damage'],
   boss:['👑','Warlord','A boss. Keep shooting and dodge its slams'],giant:['⛰️','Stone Giant','A boss that throws boulders. Dodge them'],dragon:['🐉','Dragon','Breathes fire down one side of the road. Move to the other'],
-  p_meteor:['➕','Recruit','Tap Recruit to turn the nearest enemy group to your side'],p_dome:['🛡️','Dome','Tap Dome to block most losses for a few seconds'],p_rally:['🚩','Rally','Tap Rally to call in fresh soldiers']};
+  p_meteor:['➕','Recruit','Tap Recruit to turn the nearest enemy group to your side'],p_dome:['🛡️','Dome','Tap Dome to block most losses for a few seconds'],p_rally:['⚡','Thunder','Tap Thunder to strike every enemy in sight']};
 let TS=1,coach=null,coachCd=0,coachScan=0;
 const seen=k=>!!(META.intro&&META.intro[k]);
 function introKey(it){
@@ -1029,7 +1057,7 @@ $('shopb').onclick=()=>{renderShop();$('shop').classList.add('on')};
 $('shopx').onclick=()=>{$('shop').classList.remove('on');refreshStart()};
 refreshStart();
 function newRun(hard){
-  RUN={levels:[],hard,lives:hard?3+(META.life||0):0,gems:0};DIFF=1;MPH=1;perm=Object.assign({},PERM0);
+  RUN={levels:[],hard,lives:hard?3+(META.life||0):0,gems:0};ADAPT=1;MPH=1;perm=Object.assign({},PERM0);
   const ks=Object.keys(PERM);for(let i=0;i<(META.head||0);i++)perm[pick(ks)]++;
   startLevel(1);
 }
@@ -1040,13 +1068,18 @@ function guardNew(id,hard){const el=$(id);el.onclick=()=>{
   if(el.dataset.arm){el.textContent=el.dataset.arm;delete el.dataset.arm;el.classList.remove('warn')}
   newRun(hard)}}
 guardNew('gohard',true);
+// replay any level up to your best, with the powers you have now; your best level is kept
+$('lvgo').onclick=()=>{const n=Math.max(1,Math.min(best,Math.round(+$('lvpick').value||1)));$('lvpick').value=n;
+  if(SAVE&&SAVE.run&&SAVE.run.hard){$('lvmsg').textContent='Not available in a hardcore run.';return}
+  if(SAVE){const fx=fixSave(SAVE);perm=fx.perm;RUN=SAVE.run||{levels:[]};ADAPT=fx.adapt;MPH=fx.mph}else{perm=Object.assign({},PERM0);RUN={levels:[],hard:false,lives:0,gems:0};ADAPT=1;MPH=1}
+  startLevel(n)};
 function showBest(){if(SAVE&&SAVE.level>best){best=SAVE.level;try{localStorage.setItem('gr-best',best)}catch(e){}}$('bestS').textContent='Best level reached: '+best}
 function showStart(){endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();const c=$('cont');if(!SAVE||!SAVE.level)c.style.display='none';else showCont();$('start').classList.add('on')}
 function showCont(){
   $('play').style.display=SAVE&&SAVE.level?'none':'';
   if(!SAVE||!SAVE.level)return;const c=$('cont');c.style.display='';c.textContent='Continue · Level '+SAVE.level;
   if(SAVE.run&&SAVE.run.hard)c.textContent+=' ♥'+SAVE.run.lives;
-  c.onclick=()=>{const fx=fixSave(SAVE);perm=fx.perm;RUN=SAVE.run||{levels:[]};DIFF=fx.diff;MPH=fx.mph;startLevel(SAVE.level)};
+  c.onclick=()=>{const fx=fixSave(SAVE);perm=fx.perm;RUN=SAVE.run||{levels:[]};ADAPT=fx.adapt;MPH=fx.mph;startLevel(SAVE.level)};
 }
 showCont();
 // ---------- account save: kept on the player's Claude account, private to them, survives the app clearing storage
@@ -1091,12 +1124,12 @@ $('scode').onclick=async()=>{
 };
 $('rcode').onclick=()=>{$('rbox').style.display='';$('rin').focus()};
 $('rgo').onclick=()=>{
-  try{const o=decode($('rin').value),fx=fixSave(o);perm=fx.perm;DIFF=fx.diff;MPH=fx.mph;RUN={levels:[],hard:!!o.hard,lives:o.lives||0,gems:0};startLevel(Math.max(1,Math.min(200,o.level|0)))}
+  try{const o=decode($('rin').value),fx=fixSave(o);perm=fx.perm;ADAPT=fx.adapt;MPH=fx.mph;RUN={levels:[],hard:!!o.hard,lives:o.lives||0,gems:0};startLevel(Math.max(1,Math.min(200,o.level|0)))}
   catch(e){$('rmsg').textContent="That code didn't work. Check it was copied in full."}
 };
 guardNew('go',false);
 $('play').onclick=()=>newRun(false);
-$('morebtn').onclick=()=>$('more').classList.toggle('on');
+$('morebtn').onclick=()=>{$('more').classList.toggle('on');$('lvpick').max=best;$('lvpick').value=Math.min(best,SAVE&&SAVE.level||best);$('lvmsg').textContent=`Any level from 1 to ${best}. Your powers come with you.`};
 $('howto').onclick=()=>{META.intro={};saveMeta();$('hmsg').textContent='Tips will show again as you meet things in play.'};
 $('endq').onclick=()=>{ // leave from the level-end screen; a win saves you at the next level (power pick skipped)
   if(S){const won=S.log.result==='won';persist(won?L.level+1:L.level);if(won)S.log.upgrade=S.log.upgrade||'none (quit)'}
@@ -1738,6 +1771,17 @@ function make3d(){
       if(boss){hpBar(p.x,p.y,Math.max(70,140*p.s),it.hp/it.max);bubble(p.x,p.y-6,BOSSNAME[it.kind==='boss'?'warlord':it.kind]+' '+Math.ceil(it.hp),'#8b1e1e','#fff',Math.max(12,22*p.s))}
       else if(dz<55&&!['gob','wolf','slime','wisp','spider'].includes(it.kind)){hpBar(p.x,p.y,Math.max(20,46*p.s),it.hp/it.max);if(false){g.font=`${Math.max(10,16*p.s)}px Bungee, sans-serif`;g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#fff';g.fillText(String(Math.ceil(it.hp)),p.x,p.y-4)}}
     }
+    if(S.bolts){ // Thunder: jagged bolts from the sky to each target, re-forked every few frames so they crackle
+      const fl=Math.floor(performance.now()/55);g.save();g.lineCap='round';g.lineJoin='round';
+      for(const bo of S.bolts){const q=pj(bo.x,bo.z,.6);if(!q.on)continue;const a=Math.min(1,bo.t*3);
+        const rn=i=>{const v=Math.sin(bo.sd+fl*7.13+i*12.9898)*43758.5453;return v-Math.floor(v)};
+        const x0=q.x+(rn(99)-.5)*W*.35,y0=-20,N=9,pts=[];
+        for(let i=0;i<=N;i++){const u=i/N;pts.push([x0+(q.x-x0)*u+(i&&i<N?(rn(i)-.5)*46*(1-u*.4):0),y0+(q.y-y0)*u])}
+        for(const [lw,col,al] of [[16,'#6fb8ff',.25],[8,'#bfe6ff',.6],[3,'#ffffff',1]]){g.globalAlpha=a*al;g.strokeStyle=col;g.lineWidth=lw;g.beginPath();pts.forEach((p2,i)=>i?g.lineTo(p2[0],p2[1]):g.moveTo(p2[0],p2[1]));g.stroke()}
+        const k=pts[4];g.globalAlpha=a*.8;g.strokeStyle='#dff2ff';g.lineWidth=2;g.beginPath();g.moveTo(k[0],k[1]);g.lineTo(k[0]+(rn(50)-.5)*90,k[1]+40+rn(51)*50);g.stroke();
+        g.globalAlpha=a*.9;const rg=g.createRadialGradient(q.x,q.y,0,q.x,q.y,60);rg.addColorStop(0,'rgba(255,255,255,.95)');rg.addColorStop(.4,'rgba(150,210,255,.5)');rg.addColorStop(1,'rgba(150,210,255,0)');g.fillStyle=rg;g.beginPath();g.arc(q.x,q.y,60,0,7);g.fill()}
+      g.restore();g.globalAlpha=1}
+    if(S.flash>0){g.fillStyle=`rgba(235,245,255,${Math.min(.75,S.flash*1.7)})`;g.fillRect(0,0,W,H)}
     if(coach&&coach.it&&!coach.it.done){const q=pj(coach.it.x||0,coach.it.z,coach.it.t==='gate'?4.6:3);if(q.on){const rr=18+Math.sin(performance.now()/120)*5;g.lineWidth=4;g.strokeStyle='#fff';g.beginPath();g.arc(q.x,q.y+10,rr+10,0,7);g.stroke();g.fillStyle='#ffd23a';g.beginPath();g.moveTo(q.x-12,q.y-rr-26);g.lineTo(q.x+12,q.y-rr-26);g.lineTo(q.x,q.y-rr-8);g.fill()}}
     if(castle&&L.len+4-S.z<(DARK()?60:150)){const cp=pj(0,L.len+4,7.6);const left=S.sally+S.def,lab2=S.phase==='taken'?'Captured!':!S.gateBroken?'Garrison '+left:S.boss&&!S.boss.done?'Defend!':'';
       if(lab2&&cp.on)bubble(cp.x,cp.y,lab2,S.phase==='taken'?'#2f6bff':'#c9352a','#fff',Math.max(12,26*cp.s));
@@ -1772,7 +1816,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-if(location.hash==='#dbg')window.__g=()=>({upd:update,setD:v=>DIFF=v,S,L,perm,DIFF,M,Mo,MPH,AB,HINT,DOMEDUR,startLevel,useAb,convert,newRun,win,lose});
+if(location.hash==='#dbg')window.__g=()=>({upd:update,setD:v=>window.__fd=v,S,L,perm,DIFF,M,Mo,MPH,AB,HINT,DOMEDUR,startLevel,useAb,convert,newRun,win,lose});
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
