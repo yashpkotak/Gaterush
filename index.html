@@ -197,35 +197,35 @@ $('bestS').textContent='Best level reached: '+best;
 
 // ---------- weapons
 const TEMP={rapid:{name:'Rapid fire',hp:6},triple:{name:'Triple shot',hp:8},fire:{name:'Fire arrows',hp:10}};
-const PERM={cannon:{name:'Cannon',desc:'Fires a piercing cannonball through every foe in its lane'},
-            dmg:{name:'Steel arrows',desc:'+1 damage on every arrow'},
-            rate:{name:'Quick hands',desc:'+30% fire rate (less after the second)'},
-            shield:{name:'Shield wall',desc:'Monsters that reach you kill 30% fewer soldiers'},
-            flame:{name:'Flame tips',desc:'+50% arrow damage, and arrows pierce shields and armour better'},
-            recruit:{name:'Recruiters',desc:'Start every level with 10 more soldiers'},
-            meteor:{name:'Silver tongue',desc:'Recruit wins over 50% more troops and recharges much faster'},
-            dome:{name:'Bigger dome',desc:'Shield dome lasts 1 second longer and recharges a little faster (max 4)'},
-            rally:{name:'War cry',desc:'Rally brings more soldiers (each extra rank adds a bit less)'},
-            pierce:{name:'Piercing arrows',desc:'Arrows pass through one more enemy'},
-            ricochet:{name:'Ricochet',desc:'When an arrow kills, it bounces to a nearby enemy'}};
+const PERM={cannon:{name:'Cannon',desc:'Every few seconds a cannonball flies straight ahead and smashes through every enemy in its path'},
+            dmg:{name:'Steel arrows',desc:'Every arrow does 1 more damage'},
+            rate:{name:'Quick hands',desc:'Your army shoots 30% faster (the third rank adds less)'},
+            shield:{name:'Tight ranks',desc:'Monsters that reach your army kill 30% fewer soldiers'},
+            flame:{name:'Flame tips',desc:'Arrows do 50% more damage, and more of it gets through armour and shields'},
+            recruit:{name:'Reinforcements',desc:'Start every level with 10 extra soldiers'},
+            meteor:{name:'Silver tongue',desc:'Upgrades the Recruit button: it turns 50% more enemies into your soldiers and is ready again much sooner'},
+            dome:{name:'Bigger dome',desc:'Upgrades the Dome button: the shield lasts 1 second longer and is ready again a little sooner'},
+            rally:{name:'War cry',desc:'Upgrades the Rally button: it calls in more soldiers each time'},
+            pierce:{name:'Piercing arrows',desc:'Each arrow can go through one enemy and hit the one behind it'},
+            ricochet:{name:'Ricochet',desc:'When an arrow kills an enemy, it bounces off and hits another one nearby'}};
 // Masteries: permanent powers that each counter one threat. Hold up to 5; a new one can replace an old one.
 const MAST={mblade:{name:'Blade breakers',desc:'Swinging blades kill half as many'},mbridge:{name:'Rope lines',desc:'Far fewer soldiers fall off bridges'},
-  mwall:{name:'Tower shields',desc:'Shield walls kill half as many'},mlook:{name:'Lookouts',desc:'Catapult and boss-slam warnings last longer'},
-  mtorch:{name:'Torches',desc:'See much further on night marches'},mbomb:{name:'Bomb squad',desc:'Bombers do half damage'},
-  mfire:{name:'Fire ward',desc:'Dragon fire kills 40% fewer'},msiege:{name:'Siege crew',desc:'Arrows hit the gate, castle towers and garrison 50% harder'},
-  mmedic:{name:'Medics',desc:'After each gate, 30% of soldiers lost since the last gate return'},mdome:{name:'Second dome',desc:'Once per level, Dome is ready again right after it ends'},
+  mwall:{name:'Tower shields',desc:'Shield walls kill half as many'},mlook:{name:'Lookouts',desc:'Red danger zones from catapults and boss slams flash longer, so you have more time to dodge'},
+  mtorch:{name:'Torches',desc:'On night levels you can see much further ahead'},mbomb:{name:'Bomb squad',desc:'Bombers kill half as many soldiers'},
+  mfire:{name:'Fire ward',desc:'Dragon fire kills 40% fewer soldiers'},msiege:{name:'Siege crew',desc:'Your arrows do 50% more damage to the castle: its gate, towers and defenders'},
+  mmedic:{name:'Medics',desc:'Each time you pass a gate, 30% of the soldiers you lost since the previous gate come back'},mdome:{name:'Second dome',desc:'Once per level, Dome is ready again the moment it ends, so you can use it twice in a row'},
   mspike:{name:'Spike boots',desc:'Spike traps kill half as many'},mboulder:{name:'Nimble ranks',desc:'Boulders kill half as many'},
-  equarter:{lvl:80,elite:true,name:'Quartermaster',desc:'Crate weapons last twice as long'},
-  ehymn:{lvl:84,elite:true,name:'Battle hymn',desc:'Rally also raises a 3-second dome'},
+  equarter:{lvl:80,elite:true,name:'Quartermaster',desc:'Weapons from crates last twice as long'},
+  ehymn:{lvl:84,elite:true,name:'Battle hymn',desc:'Using Rally also puts up a shield dome for 3 seconds'},
   evolley:{lvl:88,elite:true,name:'Gate volley',desc:'Every gate you pass fires a volley that wipes out small monsters ahead'},
-  eiron:{lvl:92,elite:true,name:'Iron will',desc:'Dome lasts 50% longer'},
-  esurgeon:{lvl:96,elite:true,name:'Field surgeons',desc:'After each gate, 20% of soldiers lost since the last gate return (stacks with Medics)'},
-  eballista:{lvl:100,elite:true,name:'Ballistae',desc:'Your cannon fires twice as often'},
+  eiron:{lvl:92,elite:true,name:'Iron will',desc:'The shield dome lasts 50% longer'},
+  esurgeon:{lvl:96,elite:true,name:'Field surgeons',desc:'Each time you pass a gate, another 20% of the soldiers you lost come back (on top of Medics)'},
+  eballista:{lvl:100,elite:true,name:'Ballistae',desc:'Your cannon fires twice as often (needs the Cannon power)'},
   efury:{lvl:104,elite:true,name:'Banner of fury',desc:'Arrows deal double damage for the first 12 seconds of each level'},
-  esergeant:{lvl:108,elite:true,name:'Recruiting sergeant',desc:'Recruit recharges 40% faster and wins over 50% more'},
+  esergeant:{lvl:108,elite:true,name:'Recruiting sergeant',desc:'Upgrades Recruit: it turns 50% more enemies into your soldiers and is ready 40% sooner'},
   elast:{lvl:112,elite:true,name:'Last stand',desc:'Once per level, a dome rises by itself when your army drops low'},
   efortune:{lvl:116,elite:true,name:'Fortune',desc:'Weapon crates appear twice as often'},
-  ephalanx:{lvl:120,elite:true,name:'Phalanx',desc:'Monsters that reach your army kill 25% fewer'},
+  ephalanx:{lvl:120,elite:true,name:'Phalanx',desc:'Monsters that reach your army kill 25% fewer soldiers (on top of Tight ranks)'},
   evanguard:{lvl:124,elite:true,name:'Vanguard',desc:'Start every level with 100 more soldiers'},
   etempest:{lvl:128,elite:true,name:'Tempest',desc:'Arrows pierce one more enemy and ricochet once more'}};
 const MSLOTS=5,MSL=()=>MSLOTS+(L&&L.level>=100?1:0)+(L&&L.level>=120?1:0), HM=k=>!!(perm.mast&&perm.mast.includes(k));
@@ -278,7 +278,7 @@ const CH={swap:{name:'Swapping gates',tip:'Gates flip sides, so time your pick'}
   ctower:{name:'Castle towers',tip:'Knock out both towers before the gate takes damage'},wall:{name:'Shield walls',tip:'They block arrows. Go around'},
   ice:{name:'Icy road',tip:'Your army slides a little'},bomber:{name:'Bombers',tip:'Shoot them before they reach you, or use Dome'},
   shaman:{name:'Shamans',tip:'They keep summoning goblins. Kill them fast or Recruit them'},night:{name:'Night march',tip:'You can only see a short way ahead'},
-  catapult:{name:'Catapults',tip:'A shadow marks where a rock will land. Move'},
+  catapult:{name:'Catapults',tip:'A red zone flashes where a rock will land. Move out'},
   troll:{name:'Trolls',tip:'They heal the moment you stop shooting them. Keep your arrows on them'},wisp:{name:'Wisps',tip:'Arrows only hit them up close. Dodge or use Dome'},
   geyser:{name:'Lava geysers',tip:'They erupt in a rhythm. Pass between bursts'},
   iron:{name:'Ironclads',tip:'Armoured goblins shrug off arrows. Your cannon and Recruit work best'},
@@ -846,7 +846,7 @@ function win(){
   const opts=pool.slice(0,3);
   const card=k=>MAST[k]?`<button class="choice${MAST[k].elite?' elite':''}" data-k="${k}"><b>${MAST[k].name} <small>(${MAST[k].elite?'elite ':''}mastery${own.length>=MSL()?', swap':''})</small></b>${MAST[k].desc}</button>`
     :`<button class="choice" data-k="${k}"><b>${PERM[k].name}${perm[k]?' (rank '+(perm[k]+1)+' of '+PMAX[k]+')':''}</b>${PERM[k].desc}</button>`;
-  $('ch').innerHTML=(opts.length?opts.map(card).join(''):'')+`<button class="choice skip" data-k=""><b>Skip ▶ Level ${nl}</b>Start the next level without a new power</button>`;
+  $('ch').innerHTML=(opts.length?opts.map(card).join(''):'')+`<button class="choice skip" data-k=""><b>Skip ▶ Level ${nl}</b>No new power this time</button>`;
   $('ch').onclick=e=>{const b=e.target.closest('.choice');if(!b)return;const k=b.dataset.k;
     if(k&&MAST[k]){
       if(own.length<MSL()){perm.mast=own.concat(k);S.log.upgrade=MAST[k].name;return startLevel(nl)}
