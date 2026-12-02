@@ -196,7 +196,7 @@ let best=1;try{best=+localStorage.getItem('gr-best')||1}catch(e){}
 $('bestS').textContent='Best level reached: '+best;
 
 // ---------- weapons
-const TEMP={rapid:{name:'Rapid fire',hp:6},triple:{name:'Triple shot',hp:8},fire:{name:'Fire arrows',hp:10}};
+const TEMP={rapid:{name:'Rapid fire',hp:6},triple:{name:'Triple shot',hp:8},fire:{name:'Fire arrows',hp:10},torch:{name:'Torch',hp:8}};
 const PERM={cannon:{name:'Cannon',desc:'Every few seconds a cannonball flies straight ahead and smashes through every enemy in its path'},
             dmg:{name:'Steel arrows',desc:'Every arrow does 1 more damage'},
             rate:{name:'Quick hands',desc:'Your army shoots 30% faster (the third rank adds less)'},
@@ -215,7 +215,7 @@ const MAST={mblade:{name:'Blade breakers',desc:'Swinging blades kill half as man
   mfire:{name:'Fire ward',desc:'Dragon fire kills 40% fewer soldiers'},msiege:{name:'Siege crew',desc:'Your arrows do 50% more damage to the castle: its gate, towers and defenders'},
   mmedic:{name:'Medics',desc:'Each time you pass a gate, 30% of the soldiers you lost since the previous gate come back'},mdome:{name:'Second dome',desc:'Once per level, Dome is ready again the moment it ends, so you can use it twice in a row'},
   mspike:{name:'Spike boots',desc:'Spike traps kill half as many'},mboulder:{name:'Nimble ranks',desc:'Boulders kill half as many'},
-  equarter:{lvl:80,elite:true,name:'Quartermaster',desc:'Weapons from crates last twice as long'},
+  equarter:{lvl:80,elite:true,name:'Quartermaster',desc:'Weapons and torches from crates last twice as long'},
   ehymn:{lvl:84,elite:true,name:'Battle hymn',desc:'Using Rally also puts up a shield dome for 3 seconds'},
   evolley:{lvl:88,elite:true,name:'Gate volley',desc:'Every gate you pass fires a volley that wipes out small monsters ahead'},
   eiron:{lvl:92,elite:true,name:'Iron will',desc:'The shield dome lasts 50% longer'},
@@ -228,7 +228,7 @@ const MAST={mblade:{name:'Blade breakers',desc:'Swinging blades kill half as man
   ephalanx:{lvl:120,elite:true,name:'Phalanx',desc:'Monsters that reach your army kill 25% fewer soldiers (on top of Tight ranks)'},
   evanguard:{lvl:124,elite:true,name:'Vanguard',desc:'Start every level with 100 more soldiers'},
   etempest:{lvl:128,elite:true,name:'Tempest',desc:'Arrows pierce one more enemy and ricochet once more'}};
-const MSLOTS=5,MSL=()=>MSLOTS+(L&&L.level>=100?1:0)+(L&&L.level>=120?1:0), HM=k=>!!(perm.mast&&perm.mast.includes(k));
+const DARK=()=>!!(L&&L.night&&!HM('mtorch')&&!(S&&S.temp&&S.temp.torch>0)),MSLOTS=5,MSL=()=>MSLOTS+(L&&L.level>=100?1:0)+(L&&L.level>=120?1:0), HM=k=>!!(perm.mast&&perm.mast.includes(k));
 const PMAX={cannon:3,dmg:3,rate:3,shield:1,flame:2,recruit:3,meteor:3,dome:4,rally:3,pierce:2,ricochet:2};
 const PERM0={cannon:0,dmg:0,rate:0,shield:0,flame:0,recruit:0,meteor:0,dome:0,rally:0,pierce:0,ricochet:0};
 let perm=Object.assign({},PERM0);
@@ -399,7 +399,7 @@ function build(level){
     }
     LB=0;
     if(Math.random()<(HM('efortune')?.6:.3)){
-      const w=pick(Object.keys(TEMP));
+      const w=pick(['rapid','triple','fire']);
       items.push({t:'crate',w,z:z+R(20,27)*GAP,x:R(-.7,.7),hp:Math.round(TEMP[w].hp*1.5+NL*4),max:Math.round(TEMP[w].hp*1.5+NL*4)});
     }
     if(segCh){ // this stretch's challenge (one at a time)
@@ -425,6 +425,8 @@ function build(level){
   const def=Math.max(15,Math.round((n*R(.3,.38)+10+NL*8)*1.3*(1+Math.max(0,NL-3)*.12)*Math.pow(DIFF,1.1)));
   const gate=Math.round(((25+NL*18)+n*.12/Math.sqrt(M))*DIFF);
   if(has('moon'))items.forEach(it=>{if((it.t==='mon'||it.t==='squad')&&it.spd)it.spd*=1.4;if(it.t==='mon'&&it.kind!=='tower'){it.hp*=1.3;it.max=it.hp}});
+  // night: one torch crate partway in lights the road for a few seconds
+  if(has('night')){const hp=Math.round(TEMP.torch.hp*1.5+NL*4);items.push({t:'crate',w:'torch',z:z*R(.35,.5),x:R(-.5,.5),hp,max:hp})}
   if(has('moat'))items.push({t:'bridge',z:z+24-36,len:18,hw:.3,done:false,moat:true});
   return {arm:Math.sqrt(M),items,len:z+24,def,gate,level,ch:CHS.list,fresh:CHS.fresh,ice:has('ice'),ctow:has('ctower'),slam:has('slam'),night:has('night'),cata:has('catapult'),worm:has('worm'),moon:has('moon')};
 }
@@ -579,7 +581,7 @@ function hitFoe(b,f){
     f.done=true;
     if(f.t==='mon'||f.t==='squad'){const nm=f.t==='squad'?(f.castle?'garrison squads':'red squads'):NAMES[f.kind];S.log.kills[nm]=(S.log.kills[nm]||0)+1}
     if(f.kind==='slime'&&f.size<3&&f.max>=4)[-1,1].forEach(sd=>L.items.push(mon('slime',f.z+.5,Math.max(-.85,Math.min(.85,f.x+sd*.14)),f.max/2,.14-f.size*.02,2.8,{size:f.size+1,lf:f.lf})));
-    if(f.t==='crate'){S.temp[f.w]=HM('equarter')?18:9;S.log.crates.push(TEMP[f.w].name);pop(TEMP[f.w].name+'!','#f2b705');boom(f.x,f.z-S.z,'#f2b705',18)}
+    if(f.t==='crate'){S.temp[f.w]=(f.w==='torch'?6:9)*(HM('equarter')?2:1);S.log.crates.push(TEMP[f.w].name);pop(TEMP[f.w].name+'!','#f2b705');boom(f.x,f.z-S.z,'#f2b705',18)}
     else boom(f.x,f.z-S.z,f.t==='squad'?'#e0402e':'#6fbf3a',14);
   }
   if(f.kind==='troll')f.burnT=.5;
@@ -880,7 +882,7 @@ let paused=false;
 // ---------- in-game teaching: the first time something appears, time slows and a one-line tip shows
 const INTRO={gate:['🚪','Gates','Blue gates help, red gates hurt. Steer through the better one'],
   unit:['🛡️','Unit gates','Turn part of your army into knights, archers or cavalry'],mystery:['❓','Mystery gate','Could be great or terrible. You find out when you pass'],
-  crate:['📦','Weapon crate','Shoot it open for a short weapon boost'],gob:['👺','Goblins','Your army shoots on its own. Kill them before they reach you'],
+  crate:['📦','Weapon crate','Shoot it open for a short weapon boost'],torch:['🔥','Torch crate','Shoot it open to light up the dark road for a few seconds'],gob:['👺','Goblins','Your army shoots on its own. Kill them before they reach you'],
   wolf:['🐺','Wolves','Fast and weaving. Shoot them early'],slime:['🟢','Slimes','They split into smaller slimes when hit'],
   archer:['🏹','Goblin archers','They shoot from range. Kill them first'],knight:['⚔️','Enemy knights','Armoured, so arrows do less'],
   ogre:['👹','Ogres','Tough and hit hard. Dome helps'],squad:['🚩','Enemy squad','A rival army. Recruit can turn it to your side'],
@@ -905,6 +907,7 @@ function introKey(it){
   if(it.t==='mon'){if(it.bomb)return 'bomb';if(it.iron)return 'iron';if(it.flank)return 'flank';if(it.horde)return 'horde';if(it.kind==='tower')return it.castle?'ctower':'tower';return it.kind}
   if(it.t==='squad')return it.castle?null:'squad';
   if(it.t==='boulder')return it.slide?'slide':'boulder';
+  if(it.t==='crate'&&it.w==='torch')return 'torch';
   return ['crate','spikes','blade','bridge','wall','geyser'].includes(it.t)?it.t:null;
 }
 function showCoach(k,it,btn){
@@ -1648,15 +1651,16 @@ function make3d(){
     // ---- camera
     const sh=S.shake?Math.sin(performance.now()/16)*S.shake*.6:0,hold=S.phase!=='run';
     const ar=armyR(S.n),zoom=Math.max(0,ar-2.2);cam.position.set(ax*.4+sh,(hold?12.5:11)+zoom*1.3,az+(hold?16:14.5)+zoom*1.6);cam.lookAt(ax*.4,0,az-(hold?18:24));
+    if(L.night&&!HM('mtorch')){const tg=S.temp.torch>0?Math.min(1,S.temp.torch/1.2):0,nw=performance.now(),d3=Math.min(.1,(nw-(S.litT||nw))/1000);S.litT=nw;S.lit=(S.lit||0)+(tg-(S.lit||0))*Math.min(1,d3*4);scene.fog.near=12+18*S.lit;scene.fog.far=62+53*S.lit}
     sun.position.set(ax-9,24,az+8);sun.target.position.set(ax,0,az-8);
     renderer.render(scene,cam);
 
     // ---- labels on the 2D overlay
     near.sort((a,b)=>a.z-b.z);
     let lab=0;
-    for(const it of near){if(lab>24)break;const dz=it.z-S.z;if(dz>(L.night&&!HM('mtorch')?48:75))continue;lab++;
+    for(const it of near){if(lab>24)break;const dz=it.z-S.z;if(dz>(DARK()&&it.w!=='torch'?48:75))continue;lab++;
       if(it.t==='squad'){const p=pj(it.x,it.z,1.9);if(p.on)bubble(p.x,p.y,String(Math.ceil(it.hp)),it.charge?'#8b1e1e':'#e0402e','#fff',Math.max(11,22*p.s));continue}
-      if(it.t==='crate'){const p=pj(it.x,it.z,1.7);if(p.on)bubble(p.x,p.y,TEMP[it.w].name+' '+Math.ceil(it.hp),'#f2b705','#1d1a17',Math.max(10,18*p.s));continue}
+      if(it.t==='crate'){const p=pj(it.x,it.z,1.7),tc=it.w==='torch';if(p.on)bubble(p.x,p.y,(tc?'🔥 ':'')+TEMP[it.w].name+' '+Math.ceil(it.hp),tc?'#ff8a1f':'#f2b705',tc?'#fff':'#1d1a17',Math.max(10,18*p.s));continue}
       const boss=it.kind==='boss'||it.kind==='giant'||it.kind==='dragon',hy={nest:1.6,golem:4.8,troll:4.6,wisp:2.2,shaman:3.4,tower:6.4,gob:1.25,archer:1.3,wolf:1.1,knight:1.7,slime:1.1,ogre:3.4,boss:3.2,giant:4.6,dragon:6.6}[it.kind]||1.5;
       const p=pj(it.x,it.z,hy);if(!p.on)continue;
       if(it.kind==='troll'&&!(it.burnT>0)&&it.hp<it.max)bubble(p.x,p.y-16,'+ healing','#2fae5a','#fff',Math.max(10,15*p.s));
@@ -1664,7 +1668,7 @@ function make3d(){
       else if(dz<55&&!['gob','wolf','slime','wisp','spider'].includes(it.kind)){hpBar(p.x,p.y,Math.max(20,46*p.s),it.hp/it.max);if(false){g.font=`${Math.max(10,16*p.s)}px Bungee, sans-serif`;g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#fff';g.fillText(String(Math.ceil(it.hp)),p.x,p.y-4)}}
     }
     if(coach&&coach.it&&!coach.it.done){const q=pj(coach.it.x||0,coach.it.z,coach.it.t==='gate'?4.6:3);if(q.on){const rr=18+Math.sin(performance.now()/120)*5;g.lineWidth=4;g.strokeStyle='#fff';g.beginPath();g.arc(q.x,q.y+10,rr+10,0,7);g.stroke();g.fillStyle='#ffd23a';g.beginPath();g.moveTo(q.x-12,q.y-rr-26);g.lineTo(q.x+12,q.y-rr-26);g.lineTo(q.x,q.y-rr-8);g.fill()}}
-    if(castle&&L.len+4-S.z<(L.night&&!HM('mtorch')?60:150)){const cp=pj(0,L.len+4,7.6);const left=S.sally+S.def,lab2=S.phase==='taken'?'Captured!':!S.gateBroken?'Garrison '+left:S.boss&&!S.boss.done?'Defend!':'';
+    if(castle&&L.len+4-S.z<(DARK()?60:150)){const cp=pj(0,L.len+4,7.6);const left=S.sally+S.def,lab2=S.phase==='taken'?'Captured!':!S.gateBroken?'Garrison '+left:S.boss&&!S.boss.done?'Defend!':'';
       if(lab2&&cp.on)bubble(cp.x,cp.y,lab2,S.phase==='taken'?'#2f6bff':'#c9352a','#fff',Math.max(12,26*cp.s));
       if(S.mustered&&!S.gateBroken){const dp=pj(0,L.len+4,4.2);if(dp.on){hpBar(dp.x,dp.y,Math.max(60,120*dp.s),S.gateHP/Math.max(1,S.gateMax));g.font=`${Math.max(11,18*dp.s)}px Bungee, sans-serif`;g.textAlign='center';g.fillStyle='#fff';g.fillText((L.ctow&&L.items.some(o=>o.kind==='tower'&&o.castle&&!o.done)?'Towers first!':'Gate '+Math.ceil(S.gateHP)),dp.x,dp.y-6)}}}
     for(const it of L.items){if(it.t!=='gate'||!it.swap||it.done)continue;const dz=it.z-S.z;if(dz<1||dz>80)continue;const p=pj(0,it.z,4.4);if(p.on)bubble(p.x,p.y,'⇄',it.flip?'#f2b705':'#1d1a17','#fff',Math.max(11,26*p.s))}
