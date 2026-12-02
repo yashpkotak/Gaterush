@@ -115,6 +115,21 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .lvrow{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;font:800 15px Nunito,sans-serif}
 .lvrow input{width:84px;font:800 17px Nunito,sans-serif;padding:8px;border:2px solid #1d1a17;border-radius:10px;text-align:center}
 .lvrow .btn{margin:0;width:auto;flex:0 0 auto;padding:10px 22px;min-height:0}
+.rotate{display:none;position:fixed;inset:0;z-index:99;background:#14183a;color:#fff;align-items:center;justify-content:center;text-align:center;padding:20px}
+.rotate div{display:flex;flex-direction:column;align-items:center;gap:10px}.rotate b{font:22px Bungee,sans-serif}.rotate span{font:700 15px Nunito,sans-serif;opacity:.85}
+@media (orientation:landscape) and (max-height:520px){.rotate{display:flex}}
+/* short phones: tighten cards so screens fit without scrolling */
+@media (max-height:720px){.ov .card{padding:12px 12px}.ov h2{font-size:clamp(20px,6vw,26px);margin-bottom:4px}.ov .btn{padding-top:9px;padding-bottom:9px}
+  #ch{gap:6px}#ch .choice{padding:6px 10px}#ch .choice .d{font-size:12.5px;line-height:1.25}#ch .chip{margin-bottom:2px}#end #eb{margin:0 0 6px;font-size:14px}
+  .more{gap:6px}.more .btn{min-height:40px}.lvrow input{padding:6px}}
+/* tablets: scale the interface up so it isn't phone-sized on a big screen */
+@media (min-width:600px) and (min-height:800px){.ov .card,.hud,.abil,.coach{zoom:1.35}}
+#shopl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+#shopl .choice{padding:8px 10px;text-align:left}#shopl .choice b{font-size:14px;display:block}#shopl .choice .d{display:block;font:700 12.5px/1.3 Nunito,sans-serif;color:#57504a;margin:2px 0}#shopl .choice small{font:800 12px Nunito,sans-serif}
+#ch.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#ch.two .esub,#ch.two .skip{grid-column:1/-1}
+#ch.two .choice{padding:7px 9px}#ch.two .choice b{font-size:13px}#ch.two .choice .d{font-size:12px;line-height:1.25}
+@media (max-height:600px){#end h2{font-size:20px}#ch .esub{font-size:12px}#ch .choice .d{font-size:12px}.ov .card{padding:10px}}
+body:has(.ov.on) .coach{display:none}
 .erow{display:flex;justify-content:center;gap:22px;margin-top:6px}
 #end .card{max-height:calc(100dvh - 24px);padding:16px 14px}
 #end h2{font-size:clamp(22px,6.4vw,30px);white-space:nowrap}
@@ -146,6 +161,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <div class="scout" id="scout"></div>
   </div>
 
+  <div class="rotate" id="rotate"><div><svg viewBox="0 0 64 64" width="72" height="72"><rect x="20" y="6" width="24" height="44" rx="5" fill="none" stroke="#fff" stroke-width="4"/><path d="M14 54a24 24 0 0 0 36 0" fill="none" stroke="#f2b705" stroke-width="4"/><path d="M50 54l-6-1 4-5" fill="none" stroke="#f2b705" stroke-width="4"/></svg><b>Turn your phone upright</b><span>Triumph Road is played in portrait.</span></div></div>
   <div class="coach" id="coach" role="status" aria-live="polite"><div class="ci" id="coachI"></div><div class="ct"><b id="coachN"></b><span id="coachT"></span><small class="ctap">Tap this card to close</small></div><i class="cbar" id="coachBar"></i></div>
   <div class="hand" id="hand"><div class="hf">👆</div><p>Drag to steer</p></div>
   <div class="abil" id="abil">
@@ -419,8 +435,8 @@ function build(level){
   const shape=level<15?'normal':level%10===0?'gauntlet':level%10===5?'sprint':'normal';
   const segs=level<15?Math.min(11,6+level*2):shape==='gauntlet'?14:shape==='sprint'?8:10+Math.floor(Math.random()*3), items=[];
   const GR=1+.005*Math.max(0,level-10); // 4. armies keep growing slowly with level
-  let z=40, n=10, prevBad=false, muls=0;
-  for(let i=0;i<segs;i++){if(window.__seg)window.__seg(i); // reseed per stretch so a changed difficulty can't reshuffle later stretches
+  let z=40, n=10, prevBad=false, muls=0;const segN=[];
+  for(let i=0;i<segs;i++){if(window.__seg)window.__seg(i);segN.push({z,n:Math.max(n,12+perm.recruit*10+(NL-1)*4)}); // reseed per stretch so a changed difficulty can't reshuffle later stretches
     // gate pair: one good / one bad, or both bad sometimes
     const r=Math.random(),nm=muls>=3;let ops,guard=-1;
     if(level>=2&&i>0&&Math.random()<.3){const gg=goodOp(i,n,nm),add=Math.max(4,Math.round(gg.k==='x'?n*.35:gg.v*.65));ops=[{k:'u',t:pick(['kn','ar','cav']),v:Math.min(90,pick([35,50,65])+(META.unit||0)*10),add},gg];prevBad=false}
@@ -486,11 +502,21 @@ function build(level){
   }
   // fixed for the level: a strong run arrives with more soldiers than the castle holds
   const def=Math.max(15,Math.round((n*R(.3,.38)+10+NL*8)*1.3*(1+Math.max(0,NL-3)*.12)*Math.pow(DIFF,1.1)));
-  const gate=Math.round(((25+NL*18)+n*.12/Math.sqrt(M))*DIFF);
+  const gate=Math.round(((25+NL*18)+n*.12/Math.sqrt(M))*DIFF*(1+2.5*Math.min(1,(level-1)/40))); // fixed for the level
   if(has('moon'))items.forEach(it=>{if((it.t==='mon'||it.t==='squad')&&it.spd)it.spd*=1.4;if(it.t==='mon'&&it.kind!=='tower'){it.hp*=1.3;it.max=it.hp}});
   // night: one torch crate partway in lights the road for a few seconds
   if(has('night')){const hp=Math.round(TEMP.torch.hp*1.5+NL*4);items.push({t:'crate',w:'torch',z:z*R(.35,.5),x:R(-.5,.5),hp,max:hp})}
   if(has('moat'))items.push({t:'bridge',z:z+24-36,len:18,hw:.3,done:false,moat:true});
+  { // fairness, fixed when the level is built: every pack can be shot down by the army a typical player has at that
+    // point on the road (from the gates), before it arrives. Nothing here changes during the level.
+    const edps=k=>{const cd=.6/Math.sqrt(1+k/25)/(1+.3*Math.min(perm.rate,2)+.12*Math.max(0,perm.rate-2)),vol=Math.max(1,Math.min(7,1+Math.floor(Math.sqrt(k)/2)));
+      return vol*(1+perm.dmg)*(1+.5*perm.flame)*(1+.4*(perm.pierce||0))/cd*.55}; // .55: not every arrow lands
+    const segOf=zz=>{let k=0;for(let j=0;j<segN.length;j++)if(segN[j].z<=zz)k=j;return k};
+    const foes=items.filter(f=>(f.t==='mon'||f.t==='squad')&&!['boss','giant','dragon','golem','tower','nest'].includes(f.kind)),by={};
+    for(const f of foes){const k=segOf(f.z);(by[k]=by[k]||[]).push(f)}
+    for(const k in by){const grp=by[k],cap=edps(segN[k].n)*2.4/Math.max(1,grp.length*.6);
+      for(const f of grp){const c=cap*(f.iron?.5:(f.kind==='knight'||f.shield)?.4:1);if(f.hp>c){f.max=Math.max(1,Math.round(f.max*c/f.hp));f.hp=Math.max(1,Math.round(c))}}}
+  }
   return {arm:Math.sqrt(M),items,len:z+24,def,gate,level,shape,ch:CHS.list,fresh:CHS.fresh,ice:has('ice'),ctow:has('ctower'),slam:has('slam'),night:has('night'),cata:has('catapult'),worm:has('worm'),moon:has('moon')};
 }
 
@@ -501,7 +527,7 @@ function persist(level){
   try{localStorage.setItem('gr-save',JSON.stringify(SAVE))}catch(e){}
   cloudSave({level,perm:Object.assign({},perm),diff:DIFF,bal:5,mph:MPH,at,hard:!!(RUN&&RUN.hard),lives:(RUN&&RUN.lives)||0});
 }
-function startLevel(level){endCoach();coachCd=1.5;DIFF=window.__fd||Math.min(4.6,Math.max(.6,BASE(level)*ADAPT));
+function startLevel(level){if(level>best){best=level;try{localStorage.setItem('gr-best',best)}catch(e){}}endCoach();coachCd=1.5;DIFF=window.__fd||Math.min(4.6,Math.max(.6,BASE(level)*ADAPT));
   L0=level;{ // same level number = same road, challenges and crates, so a retry is a true retry
     if(!META.seed){META.seed=1+Math.floor(Math.random()*1e9);saveMeta()}
     let t=(META.seed^Math.imul(level,2654435761))>>>0;const rnd=Math.random;
@@ -513,7 +539,7 @@ function startLevel(level){endCoach();coachCd=1.5;DIFF=window.__fd||Math.min(4.6
   S.ab={meteor:0,dome:0,rally:0};S.domeT=0;S.met=null;
   S.log={ch:L.ch.map(c=>CH[c].name).join(', '),ab:{meteor:0,dome:0,rally:0},diff:DIFF,level,world:WR.name,boss:BOSSNAME[S.bossType],startN:S.n,peak:S.n,gates:[],loss:{},kills:{},crates:[],result:'quit',endN:S.n};
   RUN.levels.push(S.log);
-  $('lvl').textContent='Level '+level+' · '+WR.name+(RUN&&RUN.hard?' · ♥'+RUN.lives:'');
+  $('lvl').textContent=(innerWidth<380?'L':'Level ')+level+' · '+WR.name+(RUN&&RUN.hard?' · ♥'+RUN.lives:''); // short label on narrow phones
   pop(WR.name+' · Level '+level,'#1d1a17');
   { // scout report: short chip on screen for a few seconds, full version in the pause menu
     const c={};L.items.forEach(it=>{const k=it.t==='mon'?it.kind:it.t;c[k]=(c[k]||0)+1});
@@ -584,7 +610,7 @@ function useAb(k){if(coach&&coach.k==='p_'+k)endCoach();
     for(const f of inR){const c=inR.filter(o=>Math.abs(o.z-f.z)<5).reduce((a,o)=>a+(o.t==='squad'?Math.min(8,o.hp/10):1),0)-(f.z-S.z)*.01;if(c>best){best=c;tgt=f}}
     if(!tgt){S.ab[k]=0;S.log.ab[k]--;pop('No enemies in range','#1d1a17');return}
     const mul=(1+.5*perm.meteor)*(HM('esergeant')?1.5:1), VAL={gob:2,wolf:2,slime:3,archer:3,knight:6,ogre:12,shaman:10,troll:12,wisp:2,spider:2}, lv=1+NL*.08;
-    let cap=Math.round(Math.min(S.n*.3+20,40+NL*7)*mul), got=0, n=0;
+    let cap=Math.round((40+NL*7)*mul), got=0, n=0;
     const grp=L.items.filter(f=>ok(f)&&Math.abs(f.z-tgt.z)<5).sort((a,b)=>a.z-b.z);
     for(const f of grp){
       if(cap<=0){if(f.t==='mon'&&n<30){f.done=true;n++;for(let q=0;q<4;q++)S.fx.push({x:f.x,z:f.z-S.z,vx:R(-.3,.3),vz:R(-3,3),vy:R(3,7),y:0,life:1,col:'#9fd0ff'})}continue} // past the soldier cap, the rest of the pack still flees
@@ -610,7 +636,7 @@ function thunder(){
   const cd=.6/Math.sqrt(1+S.n/25)/(1+.3*Math.min(perm.rate,2)+.12*Math.max(0,perm.rate-2));
   const vol=Math.max(1,Math.round(Math.min(7,1+Math.floor(Math.sqrt(S.n)/2))*(1-.35*S.mix.kn)*(1+1.5*S.mix.ar)));
   const adps=vol*(1+perm.dmg)*(1+.5*perm.flame)/cd;
-  const dmg=Math.round(Math.max((30+NL*12)*Math.sqrt(M)*Math.sqrt(DIFF),adps*4)*(1+.35*perm.rally));
+  const dmg=Math.round((30+NL*12)*Math.sqrt(M)*Math.sqrt(DIFF)*2.5*(1+.35*perm.rally));
   const range=DARK()?30:55;let kills=0;S.bolts=[];
   for(const f of L.items){
     if(f.done||!(f.t==='mon'||f.t==='squad'||f.t==='wall'))continue;const d=f.z-S.z;if(d<-1||d>range)continue;
@@ -704,6 +730,9 @@ function update(dt){
   for(const k in S.ab)S.ab[k]=Math.max(0,S.ab[k]-dt);
   S.domeT=Math.max(0,S.domeT-dt);
   if(S.beam&&(S.beam.t-=dt)<=0)S.beam=null;
+  if(S.mustered&&!S.gateBroken){ // a fallen wall archer is replaced from the garrison after a few seconds (which also thins the final charge)
+    for(const f of L.items)if(f.wall&&f.done&&!f.rs){f.rs=1;(S.wq=S.wq||[]).push({x:f.x,z:f.z,hp:f.max,t:3.5})}
+    if(S.wq)S.wq=S.wq.filter(q=>{q.t-=dt;if(q.t>0)return true;if(S.def>=4){S.def-=4;L.items.push(mon('archer',q.z,q.x,q.hp,.1,0,{castle:true,wall:true,shootT:R(.8,1.6),lf:0}))}return false})}
   if(S.flash>0)S.flash-=dt;if(S.bolts){for(const b of S.bolts)b.t-=dt;S.bolts=S.bolts.filter(b=>b.t>0);if(!S.bolts.length)S.bolts=null}
   if(false&&S.t>7&&S.log.ab.meteor===0&&L.items.some(f=>!f.done&&(f.t==='mon'||f.t==='squad')&&f.z-S.z>4&&f.z-S.z<30)){S.mHint=true;pop('Recruit is ready! Tap it','#2f9a48')}
   if(S.met){const m=S.met;m.t+=dt/.5;if(m.tgt&&m.tgt.done){m.rel=Math.max(4,m.z-S.z);m.tgt=null}
@@ -717,12 +746,10 @@ function update(dt){
     S.mustered=true;S.log.castleAt=S.n;S.log.mix=Object.keys(S.mix).filter(k=>S.mix[k]>.01).map(k=>UNITS[k].sh+' '+Math.round(S.mix[k]*100)+'%').join(' ');
     S.sally=0; // the garrison waits behind the gate and charges out when it breaks
     { // wall archers: real targets on the battlements. Shoot them (or Thunder them) and the arrows stop
-      const nA=5+Math.min(5,Math.round(DIFF*1.5)),hp=Math.max((8+NL*3)*Math.sqrt(M)*Math.sqrt(DIFF),armyDps()*.3*Math.sqrt(DIFF));
+      const nA=5+Math.min(5,Math.round(DIFF*1.5)),hp=(8+NL*3)*Math.sqrt(M)*Math.sqrt(DIFF)*2;
       for(let i=0;i<nA;i++)L.items.push(mon('archer',castleZ+3.6,-.62+1.24*i/(nA-1),hp,.1,0,{castle:true,wall:true,shootT:R(.6,2),lf:0}))}
     scoutChip(`Castle: <b>${S.def+S.sally}</b> shield troops · <b>Cavalry</b>, <b>Knights</b> or <b>Dome</b>`);
-    { // the gate should take real effort: about 8 to 15 seconds of your actual firepower, more at higher difficulty
-      const T=8+2*Math.min(3.5,Math.max(0,DIFF-1)),gd=armyDps()/L.arm*(HM('msiege')?1.5:1)*.5;
-      S.gateMax=S.gateHP=Math.round(Math.max(L.gate,gd*T))}
+    S.gateMax=S.gateHP=L.gate;
     if(L.ctow){[-.72,.72].forEach(x=>L.items.push(mon('tower',castleZ+1,x,L.gate*.3,.14,0,{castle:true,shootT:R(.3,.9),lf:0})));scoutChip('Castle towers: <b>knock out both</b>, then the gate');pop('Shoot the two towers first!','#b3261e')}
   }
   if(dist<75){
@@ -732,15 +759,12 @@ function update(dt){
       const wv=Math.min(S.sally,Math.max(3,Math.round(L.def*R(.08,.12))));S.sally-=wv;
       L.items.push({t:'squad',castle:true,shield:true,z:castleZ+3,x:R(-.5,.5),hp:wv,max:wv,spd:2.2+NL*.12,done:false});
     }}
-    if(S.mustered&&!S.gateBroken&&!S.gCal&&S.gateHP<S.gateMax){ // after 1s of real fire at the gate, size it to last 8-15s
-      if(S.g0==null){S.g0=S.t;S.gh0=S.gateHP}else if(S.t-S.g0>=1){S.gCal=1;const rate=(S.gh0-S.gateHP)/(S.t-S.g0),T=7+1.5*Math.min(3.5,Math.max(0,DIFF-1)),nm=Math.round(rate*T);
-        const done=S.gh0-S.gateHP+(S.gateMax-S.gh0);S.gateMax=Math.max(L.gate,nm);S.gateHP=Math.max(S.gateMax*.15,S.gateMax-done)}}
     if(S.gateHP<=0&&!S.gateBroken&&S.mustered){
-      S.gateBroken=true;S.log.gateT=Math.round(S.t);pop('Gate broken! 3 charge waves coming!','#1d1a17');S.shake=.5;
+      S.gateBroken=true;S.log.gateT=Math.round(S.t);pop('Gate broken! The garrison charges!','#1d1a17');S.shake=.5;
       for(let i=0;i<30;i++)boom(R(-.3,.3),castleZ-S.z+4,'#6b5a44',1);
       S.def+=S.sally;S.sally=0;
       for(const f of L.items)if(f.wall&&!f.done){f.done=true;S.def+=2} // wall archers climb down to join the last stand
-      if(S.def>0){const w=[.3,.33,.37];for(let j=0;j<3;j++){const h=Math.max(1,Math.round(S.def*w[j]));L.items.push({t:'squad',castle:true,charge:true,shield:true,z:castleZ+3+j*8,x:0,hp:h,max:h,spd:8,done:false})}}
+      if(S.def>0){const nw=5;for(let j=0;j<nw;j++){const h=Math.max(1,Math.round(S.def*.6/nw));L.items.push({t:'squad',castle:true,charge:true,shield:true,z:castleZ+3+j*7,x:R(-.35,.35),hp:h,max:h,spd:3.6,done:false})}} // the garrison pours out in waves you can shoot down
       S.def=0;
     }
     if(!S.boss&&S.gateBroken){
@@ -783,16 +807,6 @@ function update(dt){
   } else if(!(S.tele&&S.tele.src&&!S.mustered))S.tele=null;
   fire(dt);
 
-  // fairness: nothing may be both unavoidable and unkillable. When a foe comes into range, its health is
-  // capped at what your army can shoot in the time it takes to arrive, shared across everything in range.
-  {let eng=null;for(const f of L.items){if(f.done||f.eng||f.wall||!(f.t==='mon'||f.t==='squad'))continue;const d=f.z-S.z;if(d<45&&d>-2)(eng=eng||[]).push(f)}
-   const tgt=L.items.some(o=>!o.done&&(o.t==='mon'||o.t==='squad')&&o.z-S.z<30&&o.z-S.z>0);
-   if(S.rdps==null)S.rdps=armyDps()*.15;if(tgt&&dt>0)S.rdps+=(Math.max(S.dd||0,0)/dt-S.rdps)*Math.min(1,dt/2.5);S.dd=0;
-   if(eng){const dps=Math.max(S.rdps,armyDps()*.08),inR=L.items.filter(o=>!o.done&&(o.t==='mon'||o.t==='squad')&&o.z-S.z<45&&o.z-S.z>-2).length;
-     for(const f of eng){f.eng=1;const big=f===S.boss||['boss','giant','dragon','golem'].includes(f.kind),
-       arm=f.iron?.5:(f.kind==='knight'||f.shield)?.4:1,
-       win=big?7:Math.max(1.2,Math.min(2.6,(f.z-S.z)/(18+(f.spd||0)*6))),cap=Math.max(3,dps*win*arm/(big?1:Math.max(1,inR*.7)));
-       if(f.hp>cap){f.max=Math.max(1,Math.round(f.max*cap/f.hp));f.hp=cap}}}}
   // move foes, contact damage
   for(const f of L.items){
     if(f.done||f.t==='gate'||f.t==='crate')continue;
@@ -870,7 +884,7 @@ function update(dt){
 
         const eh=f.t==='mon'?f.hp*(f.lf||1):f.hp;
         let loss=f.horde?Math.ceil(eh*.8*meleeMult(f)):f.t==='boulder'?Math.max(3,Math.ceil(S.n*.2*(HM('mboulder')?.5:1))):Math.ceil((f.t==='squad'?f.hp:eh*(LOSS[f.kind]||1))*meleeMult(f));
-        if(f.kind==='boss'||f.kind==='giant')loss=Math.max(loss,Math.ceil(S.n*Math.min(.8,.3+.06*DIFF))); // a boss that reaches you is a crushing blow
+        if(f.kind==='boss'||f.kind==='giant')loss=Math.ceil(S.n*Math.min(.8,.3+.06*DIFF)); // a boss that reaches you is a crushing blow
         loss=dome(Math.max(f.t==='boulder'?0:2,Math.ceil(loss*(f.t==='boulder'||f.kind==='boss'||f.kind==='giant'?1:HZ())*(1-.3*Math.min(1,perm.shield))*(HM('ephalanx')?.75:1))));
         S.n-=loss;lost(srcOf(f),loss);pop('−'+loss,'#e0402e');boom(f.x,0,'#e0402e',16);S.shake=.3;
         if(S.n<=0)return lose(f.charge?'The final charge from the castle broke your army.':f.t==='boulder'?'A rolling boulder flattened your army.':f.kind==='boss'?'The Warlord crushed your army.':f.kind==='giant'?'The Stone Giant crushed your army.':f.castle?'The castle garrison overran your army.':f.t==='squad'?'An enemy squad overran your army.':'Monsters overran your army.');
@@ -956,14 +970,13 @@ function win(){
     S.log.nextDiff=Math.min(4.6,BASE(L.level+1)*ADAPT);
   }
   MPH=Math.min(1,MPH+.2);S.phase='over';S.log.result='won';S.log.endN=S.n;S.log.time=S.t;const nl=L.level+1;
-  if(nl>best){best=nl;try{localStorage.setItem('gr-best',best)}catch(e){}}
   const own=perm.mast||[];
   const pool=Object.keys(PERM).filter(k=>perm[k]<(L.level>=90?PMAX[k]:PMAX0[k])).concat(Object.keys(MAST).filter(k=>!own.includes(k)&&!MAST[k].elite));
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   // elite masteries you've unlocked and don't hold are offered first
   const el=Object.keys(MAST).filter(k=>MAST[k].elite&&MAST[k].lvl<=L.level&&!own.includes(k));if(el.length)pool.unshift(pick(el));
   const opts=pool.slice(0,3);
-  const full=own.length>=MSL();
+  $('ch').classList.remove('two');const full=own.length>=MSL();
   const card=k=>MAST[k]?`<button class="choice${MAST[k].elite?' elite':''}" data-k="${k}"><span class="chip ${MAST[k].elite?'e':'m'}">${MAST[k].elite?'Elite mastery':'Mastery'}${full?' · swap':''}</span><b>${MAST[k].name}</b><span class="d">${MAST[k].desc}</span></button>`
     :`<button class="choice" data-k="${k}"><span class="chip p">${perm[k]?(perm[k]>=PMAX0[k]?'Veteran rank ':'Upgrade · rank ')+(perm[k]+1)+' of '+PMAX[k]:'New power'}</span><b>${PERM[k].name}</b><span class="d">${PERM[k].desc}</span></button>`;
   const hint=opts.some(k=>MAST[k])?(full?`Mastery slots full (${MSL()}): you'll swap one out.`:`Mastery slots: ${own.length} of ${MSL()} used.`):'';
@@ -972,7 +985,7 @@ function win(){
     if(k&&MAST[k]){
       if(own.length<MSL()){perm.mast=own.concat(k);S.log.upgrade=MAST[k].name;return startLevel(nl)}
       // slots full: pick one to give up
-      $('et').textContent='Swap a mastery';$('eb').textContent=`Your ${MSL()} slots are full. Level ${nl} starts after you choose.`;
+      $('et').textContent='Swap a mastery';$('ch').classList.add('two');$('eb').textContent=`Your ${MSL()} slots are full. Level ${nl} starts after you choose.`;
       $('ch').innerHTML=`<p class="esub">Tap the mastery to give up for ${MAST[k].name}.</p>`+own.map(o=>`<button class="choice" data-o="${o}"><span class="chip x">Give up</span><b>${MAST[o].name}</b><span class="d">${MAST[o].desc}</span></button>`).join('')+`<button class="choice skip" data-o=""><b>Keep what I have</b><span class="d">Don't take ${MAST[k].name}</span></button>`;
       $('ch').onclick=e2=>{const b2=e2.target.closest('.choice');if(!b2)return;const o=b2.dataset.o;if(o){perm.mast=own.filter(x=>x!==o).concat(k);S.log.upgrade=MAST[k].name+' (for '+MAST[o].name+')'}startLevel(nl)};
       return}
@@ -1051,6 +1064,14 @@ function coachTick(dt){ // real-time
   if(S.boss&&!S.boss.done&&S.boss.z-S.z<40&&!seen(S.boss.kind))return showCoach(S.boss.kind,S.boss);
   for(const k of ['meteor','dome','rally']){if(HINT[k]&&S.ab[k]<=0&&!seen('p_'+k))return showCoach('p_'+k,null,$('ab-'+k))}
 }
+// auto-fit: if a card's content is taller than the screen, scale the card down a little (never below 72%) so it fits
+function fitCards(){for(const c of document.querySelectorAll('.ov.on .card')){c.style.zoom='';c.style.maxHeight='';
+  const avail=c.clientHeight,need=c.scrollHeight;if(need<=avail+1)continue;
+  const z=Math.max(.66,avail/need);c.style.zoom=z.toFixed(3);c.style.maxHeight=`calc((100dvh - 24px) / ${z.toFixed(3)})`}
+  const st=$('start'),tc=st&&st.querySelector('.tcard');if(tc&&st.classList.contains('on')){tc.style.zoom='';const need=st.scrollHeight,avail=st.clientHeight;if(need>avail+1)tc.style.zoom=Math.max(.66,avail/need*.98).toFixed(3)}}
+new MutationObserver(()=>requestAnimationFrame(fitCards)).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+addEventListener('resize',()=>requestAnimationFrame(fitCards));
+addEventListener('resize',()=>{if(innerWidth>innerHeight&&innerHeight<520&&S&&S.phase!=='over'&&!$('pause').classList.contains('on'))setPause(true)});
 function setPause(v){
   if(!S||S.phase==='over')v=false;
   paused=v;$('pause').classList.toggle('on',v);
@@ -1077,7 +1098,7 @@ function saveMeta(){META.at=Date.now();try{localStorage.setItem('gr-meta',JSON.s
 function renderShop(){
   $('gemsN').textContent='Gems: '+META.gems;
   $('shopl').innerHTML=SHOP.map(it=>{const r=META[it.k]||0,mx=r>=it.max,c=it.cost(r);
-    return `<button class="choice" data-k="${it.k}" ${mx||META.gems<c?'disabled style="opacity:.5"':''}><b>${it.name} ${r}/${it.max}</b>${it.desc}<br><small>${mx?'Maxed':'Cost: '+c+' gems'}</small></button>`}).join('');
+    return `<button class="choice" data-k="${it.k}" ${mx||META.gems<c?'disabled style="opacity:.5"':''}><b>${it.name} ${r}/${it.max}</b><span class="d">${it.desc}</span><small>${mx?'Maxed':'Cost: '+c+' gems'}</small></button>`}).join('');
 }
 $('shopl').onclick=e=>{const b=e.target.closest('.choice');if(!b||b.disabled)return;const it=SHOP.find(x=>x.k===b.dataset.k),r=META[it.k]||0,c=it.cost(r);
   if(r>=it.max||META.gems<c)return;META.gems-=c;META[it.k]=r+1;saveMeta();renderShop();refreshStart()};
@@ -1102,7 +1123,8 @@ $('lvgo').onclick=()=>{const n=Math.max(1,Math.min(best,Math.round(+$('lvpick').
   if(SAVE&&SAVE.run&&SAVE.run.hard){$('lvmsg').textContent='Not available in a hardcore run.';return}
   if(SAVE){const fx=fixSave(SAVE);perm=fx.perm;RUN=SAVE.run||{levels:[]};ADAPT=fx.adapt;MPH=fx.mph}else{perm=Object.assign({},PERM0);RUN={levels:[],hard:false,lives:0,gems:0};ADAPT=1;MPH=1}
   startLevel(n)};
-function showBest(){if(SAVE&&SAVE.level>best){best=SAVE.level;try{localStorage.setItem('gr-best',best)}catch(e){}}$('bestS').textContent='Best level reached: '+best}
+function showBest(){ // best = the highest level you've actually played (older saves counted the next, unplayed level)
+  if(SAVE){const pl=Math.max(SAVE.level||1,...((SAVE.run&&SAVE.run.levels)||[]).map(l=>l.level||0));if(pl>best||best>pl+1)best=pl;else if(best===pl+1&&!(SAVE.run&&SAVE.run.levels||[]).some(l=>l.level===best))best=pl;try{localStorage.setItem('gr-best',best)}catch(e){}}$('bestS').textContent='Best level reached: '+best}
 function showStart(){endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();const c=$('cont');if(!SAVE||!SAVE.level)c.style.display='none';else showCont();$('start').classList.add('on')}
 function showCont(){
   $('play').style.display=SAVE&&SAVE.level?'none':'';
