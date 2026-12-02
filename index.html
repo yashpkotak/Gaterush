@@ -111,7 +111,18 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .chip{display:inline-block;font:800 11px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-bottom:6px}
 .chip.p{background:#dfeaff;color:#173a8f}.chip.m{background:#ece3ff;color:#43248f}.chip.e{background:#ffe7a0;color:#5e4000}.chip.x{background:#ffe0da;color:#8a1f12}
 .esub{font:800 13px Nunito,sans-serif;color:#57504a;margin:-2px 0 2px;text-align:left}
-.erow{display:flex;justify-content:center;gap:22px;margin-top:14px}
+.erow{display:flex;justify-content:center;gap:22px;margin-top:6px}
+#end .card{max-height:calc(100dvh - 24px);padding:16px 14px}
+#end h2{font-size:clamp(22px,6.4vw,30px);white-space:nowrap}
+#end #eb{margin:2px 0 8px;font-size:15px}
+#ch{gap:8px}
+#ch .choice{padding:8px 12px;min-height:0}
+#ch .choice b{font-size:15px;overflow-wrap:anywhere}
+#ch .choice .d{font-size:13.5px;line-height:1.3;margin-top:1px}
+#ch .chip{font-size:10px;padding:2px 8px;margin-bottom:3px}
+#ch .esub{font-size:12.5px;margin:0}
+#ch .choice.skip{padding:10px 12px;text-align:center}
+.choice,.choice *{min-width:0;overflow-wrap:anywhere}
 .lnk{appearance:none;border:0;background:none;font:800 15px Nunito,sans-serif;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:8px 4px;cursor:pointer}
 .choice:focus-visible{outline:4px solid var(--gold)}
 .small{font-size:13px;opacity:.75}
@@ -276,7 +287,7 @@ function fixSave(o){const mph=(o.bal||0)<4?0:(o.mph!=null?o.mph:1);const p=Objec
     let ex=0;for(const k in PMAX){if(p[k]>PMAX[k]){ex+=p[k]-PMAX[k];p[k]=PMAX[k]}}
     if(ex>0){p.pierce=Math.min(2,p.pierce+Math.ceil(ex/8));p.ricochet=Math.min(2,p.ricochet+Math.ceil(ex/14))}
   }
-  d=Math.min(3,Math.max(.7,d));return {perm:p,diff:d,mph}}
+  d=Math.min(4,Math.max(.7,d));return {perm:p,diff:d,mph}}
 
 // ---------- worlds change every 3 levels
 const WORLDS=[
@@ -883,7 +894,7 @@ function updFx(dt){
 function win(){
   { // read how comfortably you won and adjust the next level
     const keep=S.n/Math.max(1,S.log.peak), was=DIFF;
-    DIFF=Math.min(3,Math.max(.7,DIFF*(keep>.9?(DIFF<1?1.2:DIFF<2?1.15:1.05):keep>.75?(DIFF<1?1.12:DIFF<2?1.06:1.03):keep>.55?(DIFF<1?1.06:DIFF<2?1.03:1.01):keep<.3?.9:1)));
+    DIFF=Math.min(4,Math.max(.7,DIFF*(DIFF>=3?1.01:keep>.9?(DIFF<1?1.2:DIFF<2?1.15:1.05):keep>.75?(DIFF<1?1.12:DIFF<2?1.06:1.03):keep>.55?(DIFF<1?1.06:DIFF<2?1.03:1.015):1.01))); // every win makes the next level harder
     S.log.nextDiff=DIFF;if(DIFF>was+.01)S.log.adapt='harder';else if(DIFF<was-.01)S.log.adapt='easier';
   }
   MPH=Math.min(1,MPH+.2);S.phase='over';S.log.result='won';S.log.endN=S.n;S.log.time=S.t;const nl=L.level+1;
@@ -895,10 +906,10 @@ function win(){
   const el=Object.keys(MAST).filter(k=>MAST[k].elite&&MAST[k].lvl<=L.level&&!own.includes(k));if(el.length)pool.unshift(pick(el));
   const opts=pool.slice(0,3);
   const full=own.length>=MSL();
-  const card=k=>MAST[k]?`<button class="choice${MAST[k].elite?' elite':''}" data-k="${k}"><span class="chip ${MAST[k].elite?'e':'m'}">${MAST[k].elite?'Elite mastery':'Mastery'}</span>${full?' <span class="chip x">Replaces one</span>':''}<b>${MAST[k].name}</b><span class="d">${MAST[k].desc}</span></button>`
+  const card=k=>MAST[k]?`<button class="choice${MAST[k].elite?' elite':''}" data-k="${k}"><span class="chip ${MAST[k].elite?'e':'m'}">${MAST[k].elite?'Elite mastery':'Mastery'}${full?' · swap':''}</span><b>${MAST[k].name}</b><span class="d">${MAST[k].desc}</span></button>`
     :`<button class="choice" data-k="${k}"><span class="chip p">${perm[k]?'Upgrade · rank '+(perm[k]+1)+' of '+PMAX[k]:'New power'}</span><b>${PERM[k].name}</b><span class="d">${PERM[k].desc}</span></button>`;
-  const hint=opts.some(k=>MAST[k])?(full?`Your ${MSL()} mastery slots are full, so a mastery replaces one you hold.`:`Masteries are special perks. You can hold ${MSL()} (${own.length} used).`):'';
-  $('ch').innerHTML=(opts.length?`<p class="esub">Choose a reward. Level ${nl} starts right after.${hint?'<br>'+hint:''}</p>`+opts.map(card).join(''):'')+`<button class="choice skip" data-k=""><b>Skip</b><span class="d">Start level ${nl} with no reward</span></button>`;
+  const hint=opts.some(k=>MAST[k])?(full?`Mastery slots full (${MSL()}): you'll swap one out.`:`Mastery slots: ${own.length} of ${MSL()} used.`):'';
+  $('ch').innerHTML=(opts.length?`<p class="esub">Pick a reward to start level ${nl}.${hint?' '+hint:''}</p>`+opts.map(card).join(''):'')+`<button class="choice skip" data-k=""><b>Skip ▶ level ${nl}</b></button>`;
   $('ch').onclick=e=>{const b=e.target.closest('.choice');if(!b)return;const k=b.dataset.k;
     if(k&&MAST[k]){
       if(own.length<MSL()){perm.mast=own.concat(k);S.log.upgrade=MAST[k].name;return startLevel(nl)}
@@ -909,7 +920,7 @@ function win(){
       return}
     if(k){perm[k]++;S.log.upgrade=PERM[k].name}startLevel(nl)};
   let gemTxt='';if(RUN&&RUN.hard){const gm=1+Math.floor(NL/3);META.gems+=gm;RUN.gems=(RUN.gems||0)+gm;saveMeta();gemTxt=` +${gm} ${gm===1?'gem':'gems'} (${META.gems} total).`}
-  showEnd('Castle captured!',`${S.n} soldiers survived.${gemTxt}${S.log.adapt==='harder'?' Easy win, so the next level gets tougher.':S.log.adapt==='easier'?' Close call, so the next level eases off.':''}`,'');
+  showEnd('Castle captured!',`${S.n} soldiers survived.${gemTxt}`,'');
 }
 function lose(msg){if(!S.mustered)DIFF=Math.max(.7,DIFF*.9);S.phase='over';S.n=Math.max(0,S.n);S.log.result=msg;S.log.endN=0;S.log.time=S.t;$('ch').innerHTML='';
   if(RUN&&RUN.hard){
@@ -1021,7 +1032,8 @@ function newRun(hard){
   startLevel(1);
 }
 $('gohard').onclick=()=>newRun(true);
-function showStart(){endCoach();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();const c=$('cont');if(!SAVE||!SAVE.level)c.style.display='none';else showCont();$('start').classList.add('on')}
+function showBest(){if(SAVE&&SAVE.level>best){best=SAVE.level;try{localStorage.setItem('gr-best',best)}catch(e){}}$('bestS').textContent='Best level reached: '+best}
+function showStart(){endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();const c=$('cont');if(!SAVE||!SAVE.level)c.style.display='none';else showCont();$('start').classList.add('on')}
 function showCont(){
   $('play').style.display=SAVE&&SAVE.level?'none':'';
   if(!SAVE||!SAVE.level)return;const c=$('cont');c.style.display='';c.textContent='Continue · Level '+SAVE.level;
