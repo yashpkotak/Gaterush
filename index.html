@@ -396,7 +396,7 @@ function report(){
     lines.push(`  Gates: ${l.gates.join(' | ')||'none'}`);
     lines.push(`  Lost to: ${loss}`);
     lines.push(`  Killed: ${kills}`);
-    if(l.ab)lines.push(`  Hero powers used: Recruit ${l.ab.meteor}${l.recruited?' (+'+l.recruited+' soldiers)':''}, Dome ${l.ab.dome}, Thunder ${l.ab.rally}`);
+    if(l.ab)lines.push(`  Hero powers used: Recruit ${l.ab.meteor}, Dome ${l.ab.dome}, Thunder ${l.ab.rally}`);
     if(l.crates.length)lines.push(`  Crates: ${l.crates.join(', ')}`);
     if(l.upgrade)lines.push(`  Chose upgrade: ${l.upgrade}`);
   });
@@ -588,7 +588,7 @@ function useAb(k){if(coach&&coach.k==='p_'+k)endCoach();
     }
     addN(got);S.log.peak=Math.max(S.log.peak,S.n);S.log.recruited=(S.log.recruited||0)+got;
     S.beam={x:tgt.x,z:tgt.z,t:.6};
-    pop('+'+got+' soldiers · '+n+(n===1?' enemy':' enemies')+' gone','#2f9a48');
+    pop('Recruited +'+got,'#2f9a48');
   }
   if(k==='dome'){S.domeT=DOMEDUR()*(HM('eiron')?1.5:1);pop('Shield dome!','#2f7fd0');if(HM('mdome')&&!S.dome2){S.dome2=true;S.ab.dome=DOMEDUR()+.3}}
   if(k==='rally')thunder();
