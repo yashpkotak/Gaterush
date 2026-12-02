@@ -28,6 +28,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud{position:absolute;top:0;left:0;right:0;padding:max(10px,env(safe-area-inset-top)) 12px 10px;pointer-events:none}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pill{background:rgba(29,26,23,.82);color:#fff;border-radius:999px;padding:6px 14px;font:16px Bungee,Impact,sans-serif;white-space:nowrap}
+.row>.pill{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:clip;box-sizing:border-box}
 .pill.blue{background:#2f6bff}
 .pbtn{pointer-events:auto;appearance:none;border:0;width:44px;height:44px;border-radius:50%;background:rgba(29,26,23,.82);display:grid;place-items:center;cursor:pointer;flex:none}
 .pbtn i{display:block;width:5px;height:16px;background:#fff;border-radius:2px;margin:0 2px}
@@ -539,7 +540,8 @@ function startLevel(level){if(level>best){best=level;try{localStorage.setItem('g
   S.ab={meteor:0,dome:0,rally:0};S.domeT=0;S.met=null;
   S.log={ch:L.ch.map(c=>CH[c].name).join(', '),ab:{meteor:0,dome:0,rally:0},diff:DIFF,level,world:WR.name,boss:BOSSNAME[S.bossType],startN:S.n,peak:S.n,gates:[],loss:{},kills:{},crates:[],result:'quit',endN:S.n};
   RUN.levels.push(S.log);
-  $('lvl').textContent=(innerWidth<380?'L':'Level ')+level+' · '+WR.name+(RUN&&RUN.hard?' · ♥'+RUN.lives:''); // short label on narrow phones
+  const lt=' · '+WR.name+(RUN&&RUN.hard?' · ♥'+RUN.lives:'');
+  setPill($('lvl'),['Level '+level+lt,'L'+level+lt,'L'+level+(RUN&&RUN.hard?' ♥'+RUN.lives:'')]);
   pop(WR.name+' · Level '+level,'#1d1a17');
   { // scout report: short chip on screen for a few seconds, full version in the pause menu
     const c={};L.items.forEach(it=>{const k=it.t==='mon'?it.kind:it.t;c[k]=(c[k]||0)+1});
@@ -1065,6 +1067,14 @@ function coachTick(dt){ // real-time
   for(const k of ['meteor','dome','rally']){if(HINT[k]&&S.ab[k]<=0&&!seen('p_'+k))return showCoach('p_'+k,null,$('ab-'+k))}
 }
 // auto-fit: if a card's content is taller than the screen, scale the card down a little (never below 72%) so it fits
+// top-bar pills: try each label, shrinking the font to 12px, until one fits its share of the row
+function setPill(el,opts){
+  el._opts=opts;const row=el.parentNode,pz=$('pz');
+  const avail=Math.floor((row.clientWidth-pz.offsetWidth-16)/2);el.style.maxWidth=avail+'px';
+  for(const lo of [15,12])for(const t of opts){el.textContent=t;for(let f=16;f>=lo;f--){el.style.fontSize=f+'px';if(el.scrollWidth<=el.clientWidth)return;}} // prefer a shorter label over tiny text
+}
+function fitPills(){for(const id of ['lvl','cnt']){const e=$(id);if(e._opts)setPill(e,e._opts);}}
+addEventListener('resize',()=>setTimeout(fitPills,50));
 function fitCards(){for(const c of document.querySelectorAll('.ov.on .card')){c.style.zoom='';c.style.maxHeight='';
   const avail=c.clientHeight,need=c.scrollHeight;if(need<=avail+1)continue;
   const z=Math.max(.66,avail/need);c.style.zoom=z.toFixed(3);c.style.maxHeight=`calc((100dvh - 24px) / ${z.toFixed(3)})`}
@@ -1864,7 +1874,7 @@ function draw(){if(draw3d){try{draw3d()}catch(e){console.error(e);draw3d=null;do
 let hudT=0;
 function hud(){
   if(!S)return;
-  $('cnt').textContent=Math.max(0,S.n)+' soldiers';
+  const nn=Math.max(0,S.n);if($('cnt')._n!==nn){$('cnt')._n=nn;setPill($('cnt'),[nn+' soldiers',nn+' army',''+nn]);}
   const t=Object.keys(S.temp).filter(k=>S.temp[k]>0).map(k=>`<span class="t">${TEMP[k].name} ${Math.ceil(S.temp[k])}s</span>`);
   const p=Object.keys(perm).filter(k=>PERM[k]&&perm[k]).map(k=>`<span>${PERM[k].name}${perm[k]>1?' ×'+perm[k]:''}</span>`);
   const u=Object.keys(S.mix).filter(k=>S.mix[k]>.01).map(k=>`<span style="background:${UNITS[k].body};color:#fff">${UNITS[k].sh} ${Math.round(S.mix[k]*100)}%</span>`);
@@ -1879,7 +1889,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-if(location.hash==='#dbg')window.__g=()=>({upd:update,setD:v=>window.__fd=v,S,L,perm,DIFF,M,Mo,MPH,AB,HINT,DOMEDUR,startLevel,useAb,convert,newRun,win,lose});
+if(location.hash==='#dbg')window.__g=()=>({setPill,upd:update,setD:v=>window.__fd=v,S,L,perm,DIFF,M,Mo,MPH,AB,HINT,DOMEDUR,startLevel,useAb,convert,newRun,win,lose});
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
