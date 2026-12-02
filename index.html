@@ -356,7 +356,7 @@ const CH={swap:{name:'Swapping gates',tip:'Gates flip sides, so time your pick'}
   geyser:{name:'Lava geysers',tip:'They erupt in a rhythm. Pass between bursts'},
   iron:{name:'Ironclads',tip:'Armoured goblins shrug off arrows. Your cannon and Recruit work best'},
   nest:{name:'Spider nests',tip:'Destroy nests early or they unleash spiders'},
-  worm:{name:'Sandworms',tip:'The ground rumbles under you and follows you. Keep moving'},
+  worm:{name:'Sandworms',tip:'A red zone follows you, then stops: step out before it strikes'},
   slide:{name:'Rockslides',tip:'A row of boulders with one gap. Find it'},
   golem:{name:'Stone golems',tip:'Golems slam the road like a boss. Dodge the red zones'},
   moon:{name:'Blood moon',tip:'Monsters are faster and tougher tonight'},moat:{name:'Moat',tip:'A narrow bridge right before the castle'}};
@@ -489,7 +489,7 @@ function build(level){
       if(SC('bomber')){const k=2+Math.floor(NL/4),bz=z+R(15,19)*GAP;for(let j=0;j<k;j++)items.push(mon('gob',bz+j*2.4*GAP,X(.7),hpBase*1.3,.1,5.5,{bomb:true}))}
       if(SC('shaman')){items.push(mon('shaman',z+R(20,25)*GAP,X(.5),hpBase*9,.16,.5,{sumT:1.2,gh:hpBase*.6}))}
       if(SC('iron')){const k=3+Math.floor(NL/3),iz=z+R(15,19)*GAP,ix=X(.55);for(let j=0;j<k;j++)items.push(mon('gob',iz+j*1.4*GAP,Math.max(-.85,Math.min(.85,ix+R(-.2,.2))),hpBase*1.6,.1,2.4,{iron:true}))}
-      if(SC('nest')){items.push(mon('nest',z+R(22,27)*GAP,X(.6),hpBase*30,.18,0,{spT:0,gh:hpBase*1.2}))}
+      if(SC('nest')){items.push(mon('nest',z+R(22,27)*GAP,X(.55),hpBase*8,.22,0,{spT:0,gh:hpBase*1.2}))}
       if(SC('slide')){const gap=Math.floor(Math.random()*3),sz=z+R(13,17)*GAP;[-.7,0,.7].forEach((x,j)=>{if(j!==gap)items.push({t:'boulder',z:sz,x,spd:7,w:.18,hp:1,done:false,slide:true})})}
       if(SC('golem')){items.push(mon('golem',z+R(20,24)*GAP,X(.3),hpBase*8,.2,.7))}
       if(SC('troll')){items.push(mon('troll',z+R(17,22)*GAP,X(.5),hpBase*7,.17,1.6,{burnT:0}))}
@@ -512,10 +512,10 @@ function build(level){
     const edps=k=>{const cd=.6/Math.sqrt(1+k/25)/(1+.3*Math.min(perm.rate,2)+.12*Math.max(0,perm.rate-2)),vol=Math.max(1,Math.min(7,1+Math.floor(Math.sqrt(k)/2)));
       return vol*(1+perm.dmg)*(1+.5*perm.flame)*(1+.4*(perm.pierce||0))/cd*.55}; // .55: not every arrow lands
     const segOf=zz=>{let k=0;for(let j=0;j<segN.length;j++)if(segN[j].z<=zz)k=j;return k};
-    const foes=items.filter(f=>(f.t==='mon'||f.t==='squad')&&!['boss','giant','dragon','golem','tower','nest'].includes(f.kind)),by={};
+    const foes=items.filter(f=>(f.t==='mon'||f.t==='squad')&&!['boss','giant','dragon','golem','tower'].includes(f.kind)),by={};
     for(const f of foes){const k=segOf(f.z);(by[k]=by[k]||[]).push(f)}
     for(const k in by){const grp=by[k],cap=edps(segN[k].n)*2.4/Math.max(1,grp.length*.6);
-      for(const f of grp){const c=cap*(f.iron?.5:(f.kind==='knight'||f.shield)?.4:1);if(f.hp>c){f.max=Math.max(1,Math.round(f.max*c/f.hp));f.hp=Math.max(1,Math.round(c))}}}
+      for(const f of grp){const c=cap*(f.kind==='nest'?2.5:1)*(f.iron?.5:(f.kind==='knight'||f.shield)?.4:1);if(f.hp>c){f.max=Math.max(1,Math.round(f.max*c/f.hp));f.hp=Math.max(1,Math.round(c))}}}
   }
   return {arm:Math.sqrt(M),items,len:z+24,def,gate,level,shape,ch:CHS.list,fresh:CHS.fresh,ice:has('ice'),ctow:has('ctower'),slam:has('slam'),night:has('night'),cata:has('catapult'),worm:has('worm'),moon:has('moon')};
 }
@@ -788,9 +788,9 @@ function update(dt){
       else if(S.tele.st==='hit'&&S.tele.t<=0){S.tele=null;S.ctT=Math.max(2.2,4-NL*.12)}}
   }
   if(L.worm&&S.phase==='run'&&!S.mustered){
-    if(!S.tele){S.wmT=(S.wmT==null?3:S.wmT)-dt;if(S.wmT<=0){const c=S.x;S.tele={x0:c-.26,x1:c+.26,st:'warn',t:HM('mlook')?2:1.5,src:'worm'}}}
+    if(!S.tele){S.wmT=(S.wmT==null?3:S.wmT)-dt;if(S.wmT<=0){const c=S.x;S.tele={x0:c-.26,x1:c+.26,st:'warn',t:HM('mlook')?2.8:2.2,src:'worm'};pop('Sandworm!','#b08a5a')}}
     else if(S.tele.src==='worm'){S.tele.t-=dt;
-      if(S.tele.st==='warn'){const c=(S.tele.x0+S.tele.x1)/2,nc=c+Math.sign(S.x-c)*Math.min(Math.abs(S.x-c),.5*dt);S.tele.x0=nc-.26;S.tele.x1=nc+.26;boom(nc+R(-.2,.2),2,'#b08a5a',1)
+      if(S.tele.st==='warn'){const c=(S.tele.x0+S.tele.x1)/2,nc=S.tele.t>1?c+Math.sign(S.x-c)*Math.min(Math.abs(S.x-c),.5*dt):c; // stops following you for the last secondS.tele.x0=nc-.26;S.tele.x1=nc+.26;boom(nc+R(-.2,.2),2,'#b08a5a',1)
         if(S.tele.t<=0){S.tele.st='hit';S.tele.t=.7;S.shake=.4;boom((S.tele.x0+S.tele.x1)/2,3,'#b08a5a',14);
           if(S.x>=S.tele.x0&&S.x<=S.tele.x1){const loss=dome(Math.max(2,Math.ceil(S.n*HZ()*.2)));S.n-=loss;lost('sandworms',loss);pop('−'+loss,'#e0402e');boom(S.x,0,'#b08a5a',16);
             if(S.n<=0)return lose('A sandworm swallowed your army.')}}}
@@ -835,7 +835,7 @@ function update(dt){
         if(S.n<=0)return lose('A shield wall crushed your army.')}}
       continue;
     }
-    if(f.kind==='nest'){if(z0<60&&z0>3){f.spT-=dt;if(f.spT<=0){f.spT=1.1;for(let j=0;j<3;j++)L.items.push(mon('spider',f.z-1,Math.max(-.85,Math.min(.85,f.x+R(-.3,.3))),f.gh,.09,6));boom(f.x,z0,'#5a3a1c',6)}}
+    if(f.kind==='nest'){if(z0<60&&z0>3){f.spT-=dt;if(f.spT<=0){f.spT=1.6;for(let j=0;j<2;j++)L.items.push(mon('spider',f.z-1,Math.max(-.85,Math.min(.85,f.x+R(-.3,.3))),f.gh,.09,6));boom(f.x,z0,'#5a3a1c',6)}}
       if(z0<-1)f.done=true;continue}
     if(f.kind==='tower'){
       if(z0<45&&z0>1&&!(f.castle&&S.gateBroken)){f.shootT-=dt;if(f.shootT<=0){f.shootT=f.castle?.9:1;S.earr.push({tower:true,x0:f.x,z0:f.z,x1:S.x+R(-.1,.1),t:0,dur:.8,k:f.castle?2+Math.floor(NL/3):Math.round((3+NL/2)*HZ())})}}
@@ -884,7 +884,7 @@ function update(dt){
 
         const eh=f.t==='mon'?f.hp*(f.lf||1):f.hp;
         let loss=f.horde?Math.ceil(eh*.8*meleeMult(f)):f.t==='boulder'?Math.max(3,Math.ceil(S.n*.2*(HM('mboulder')?.5:1))):Math.ceil((f.t==='squad'?f.hp:eh*(LOSS[f.kind]||1))*meleeMult(f));
-        if(f.kind==='boss'||f.kind==='giant')loss=Math.ceil(S.n*Math.min(.8,.3+.06*DIFF)); // a boss that reaches you is a crushing blow
+        if(f.kind==='boss'||f.kind==='giant')loss=Math.ceil(S.n*Math.min(.8,.3+.06*DIFF)*Math.max(.15,f.hp/f.max)); // a wounded boss hits softer // a boss that reaches you is a crushing blow
         loss=dome(Math.max(f.t==='boulder'?0:2,Math.ceil(loss*(f.t==='boulder'||f.kind==='boss'||f.kind==='giant'?1:HZ())*(1-.3*Math.min(1,perm.shield))*(HM('ephalanx')?.75:1))));
         S.n-=loss;lost(srcOf(f),loss);pop('−'+loss,'#e0402e');boom(f.x,0,'#e0402e',16);S.shake=.3;
         if(S.n<=0)return lose(f.charge?'The final charge from the castle broke your army.':f.t==='boulder'?'A rolling boulder flattened your army.':f.kind==='boss'?'The Warlord crushed your army.':f.kind==='giant'?'The Stone Giant crushed your army.':f.castle?'The castle garrison overran your army.':f.t==='squad'?'An enemy squad overran your army.':'Monsters overran your army.');
@@ -1024,9 +1024,9 @@ const INTRO={gate:['🚪','Gates','Blue gates help, red gates hurt. Steer throug
   flank:['↔️','Flankers','Goblins charging in from the road edges'],bomb:['💣','Bombers','Explode on contact. Shoot them or use Dome'],
   shaman:['🧙','Shaman','Keeps summoning goblins. Kill it fast or Recruit it'],troll:['🧌','Troll','Heals when you stop shooting it. Keep your arrows on it'],
   wisp:['👻','Wisps','Arrows only hit them up close. Dodge or use Dome'],geyser:['🌋','Lava geysers','They erupt in a rhythm. Pass between bursts'],
-  iron:['🛡️','Ironclads','Armoured goblins. Your cannon and Recruit work best'],nest:['🕷️','Spider nest','Releases spiders. Destroy it early'],
+  iron:['🛡️','Ironclads','Armoured goblins. Your cannon and Recruit work best'],nest:['🕷️','Spider nest','Keeps releasing spiders. Shoot the nest to stop them'],
   spider:['🕷️','Spiders','Fast swarmers from a nest'],golem:['🗿','Stone golem','It slams red zones. Steer clear'],slide:['🪨','Rockslide','A row of boulders. Find the gap'],
-  rock:['☄️','Catapult','The red zone shows where a rock lands. Move out'],worm:['🪱','Sandworm','It follows you underground. Keep moving'],
+  rock:['☄️','Catapult','The red zone shows where a rock lands. Move out'],worm:['🪱','Sandworm','A red zone follows you, then stops. Step out before it strikes'],
   slam:['💢','Boss slam','A red zone flashes, then gets hit. Move out'],ice:['🧊','Icy road','Your army slides a little'],
   night:['🌙','Night march','You can see only a short way ahead'],moon:['🩸','Blood moon','Monsters are faster and tougher tonight'],
   castle:['🏰','The castle','Shoot the archers on the walls and the gate. The garrison charges out when it breaks'],ctower:['🏯','Castle towers','Knock out both towers before the gate takes damage'],
