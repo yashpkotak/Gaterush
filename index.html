@@ -772,7 +772,7 @@ function update(dt){
     else{S.n=Math.max(0,apply(op,S.n));const d=S.n-b;pop((d>=0?'+':'')+d,d>=0?'#2b9de0':'#e0402e')}
     it.hit=side;
     {const o=it.ops[1-side];S.log.gates.push(`${it.ops[side].k==='?'?'?='+label(op):label(op)} (${b}→${S.n}, other ${label(o)})`);if(S.n<b)lost('gates',b-S.n)}
-    if(HM('evolley')){let kv=0;for(const f of L.items){if(f.done||f.t!=='mon'||!['gob','wolf','slime','archer','wisp'].includes(f.kind))continue;const d=f.z-S.z;if(d>1&&d<28){f.done=true;kv++;S.log.kills[f.kind]=(S.log.kills[f.kind]||0)+1;boom(f.x,d,'#f2b705',4)}}if(kv)pop('Volley!','#c9971a')}
+    if(HM('evolley')){let kv=0;for(const f of L.items){if(f.done||f.t!=='mon'||!['gob','wolf','slime','archer','wisp'].includes(f.kind))continue;const d=f.z-S.z;if(d>1&&d<28){f.done=true;kv++;{const nm=NAMES[f.kind];S.log.kills[nm]=(S.log.kills[nm]||0)+1};boom(f.x,d,'#f2b705',4)}}if(kv)pop('Volley!','#c9971a')}
     if((HM('mmedic')||HM('esurgeon'))&&S.lsg>0&&S.n>0){const h=Math.round(S.lsg*((HM('mmedic')?.3:0)+(HM('esurgeon')?.2:0)));if(h>0){S.n+=h;pop('Medics +'+h,'#2fae5a');S.log.healed=(S.log.healed||0)+h}}S.lsg=0;
     S.log.peak=Math.max(S.log.peak,S.n);
     if(S.n<=0)return lose('A bad gate wiped out your army.');
