@@ -268,12 +268,12 @@ const MAST={mblade:{name:'Blade breakers',desc:'Swinging blades kill half as man
   mwall:{name:'Tower shields',desc:'Shield walls kill half as many'},mlook:{name:'Lookouts',desc:'Red danger zones from catapults and boss slams flash longer, so you have more time to dodge'},
   mtorch:{name:'Torches',desc:'On night levels you can see much further ahead'},mbomb:{name:'Bomb squad',desc:'Bombers kill half as many soldiers'},
   mfire:{name:'Fire ward',desc:'Dragon fire kills 40% fewer soldiers'},msiege:{name:'Siege crew',desc:'Your arrows do 50% more damage to the castle: its gate, towers and defenders'},
-  mmedic:{name:'Medics',desc:'Each time you pass a gate, 30% of the soldiers you lost since the previous gate come back'},mdome:{name:'Second dome',desc:'Once per level, Dome is ready again the moment it ends, so you can use it twice in a row'},
+  mmedic:{name:'Medics',desc:'Each time you pass a gate, 20% of the soldiers you lost since the previous gate come back'},mdome:{name:'Second dome',desc:'Once per level, Dome is ready again the moment it ends, so you can use it twice in a row'},
   mspike:{name:'Spike boots',desc:'Spike traps kill half as many'},mboulder:{name:'Nimble ranks',desc:'Boulders kill half as many'},
   equarter:{lvl:80,elite:true,name:'Quartermaster',desc:'Weapons and torches from crates last twice as long'},
   ehymn:{lvl:84,elite:true,name:'Battle hymn',desc:'Using Thunder also puts up a shield dome for 3 seconds'},
   eiron:{lvl:92,elite:true,name:'Iron will',desc:'The shield dome lasts 50% longer'},
-  esurgeon:{lvl:96,elite:true,name:'Field surgeons',desc:'Each time you pass a gate, another 20% of the soldiers you lost come back (on top of Medics)'},
+  esurgeon:{lvl:96,elite:true,name:'Field surgeons',desc:'Each time you pass a gate, another 10% of the soldiers you lost come back (on top of Medics)'},
   eballista:{lvl:100,elite:true,name:'Ballistae',desc:'Your cannon fires twice as often (needs the Cannon power)'},
   efury:{lvl:104,elite:true,name:'Banner of fury',desc:'Arrows deal double damage for the first 12 seconds of each level'},
   esergeant:{lvl:108,elite:true,name:'Recruiting sergeant',desc:'Upgrades Recruit: it turns 50% more enemies into your soldiers and is ready 40% sooner'},
@@ -283,7 +283,8 @@ const MAST={mblade:{name:'Blade breakers',desc:'Swinging blades kill half as man
   evanguard:{lvl:124,elite:true,name:'Vanguard',desc:'Start every level with 100 more soldiers'},
   etempest:{lvl:128,elite:true,name:'Tempest',desc:'Arrows pierce one more enemy and ricochet once more'}};
 const DARK=()=>!!(L&&L.night&&!HM('mtorch')&&!(S&&S.temp&&S.temp.torch>0)),MSLOTS=5,MSL=()=>MSLOTS+(L&&L.level>=100?1:0)+(L&&L.level>=120?1:0), HM=k=>!!(perm.mast&&perm.mast.includes(k));
-const PMAX={cannon:3,dmg:3,rate:3,shield:1,flame:2,recruit:3,meteor:3,dome:4,rally:3,pierce:2,ricochet:2};
+const PMAX0={cannon:3,dmg:3,rate:3,shield:1,flame:2,recruit:3,meteor:3,dome:4,rally:3,pierce:2,ricochet:2};
+const PMAX={cannon:5,dmg:5,rate:4,shield:1,flame:3,recruit:5,meteor:4,dome:5,rally:5,pierce:3,ricochet:3}; // ranks above PMAX0 open at level 90
 const PERM0={cannon:0,dmg:0,rate:0,shield:0,flame:0,recruit:0,meteor:0,dome:0,rally:0,pierce:0,ricochet:0};
 let perm=Object.assign({},PERM0);
 // saves from before the power rebalance: Bigger dome ranks above 4 become Recruiters, threat eases 20% once
@@ -343,7 +344,7 @@ const CH={swap:{name:'Swapping gates',tip:'Gates flip sides, so time your pick'}
   slide:{name:'Rockslides',tip:'A row of boulders with one gap. Find it'},
   golem:{name:'Stone golems',tip:'Golems slam the road like a boss. Dodge the red zones'},
   moon:{name:'Blood moon',tip:'Monsters are faster and tougher tonight'},moat:{name:'Moat',tip:'A narrow bridge right before the castle'}};
-const UNL={blade:2,flank:3,slam:4,tower:5,bridge:6,ctower:7,wall:8,ice:9,moat:10,bomber:14,shaman:18,night:22,catapult:26,troll:30,wisp:34,geyser:38,iron:85,nest:90,worm:95,slide:100,golem:110,moon:120};
+const UNL={blade:2,flank:3,slam:4,tower:5,bridge:6,ctower:7,wall:8,ice:9,moat:10,bomber:14,shaman:18,night:22,catapult:26,troll:30,wisp:34,geyser:38,iron:46,nest:54,worm:62,slide:70,golem:78,moon:86};
 const CHORDER=Object.keys(UNL);
 function pickCh(level){
   if(location.hash==='#dbg'&&window.__force)return {list:window.__force.slice(),fresh:null}; // test hook
@@ -351,7 +352,7 @@ function pickCh(level){
   if(!un.length)return {list:[],fresh:null};
   const seen=META.seen||[];
   const fresh=un.find(c=>UNL[c]===level)||un.find(c=>UNL[c]>10&&!seen.includes(c))||null; // veterans meet new challenges too
-  const k=level<=11?Math.min(un.length,1+Math.floor((level-1)/4)):Math.min(5,3+Math.floor((level-11)/10));
+  const k=level<=11?Math.min(un.length,1+Math.floor((level-1)/4)):Math.min(level>=130?7:level>=100?6:5,3+Math.floor((level-11)/10));
   // fair shuffle; boss slams only on levels whose boss can slam (not the dragon)
   const rest=un.filter(c=>c!==fresh&&!(c==='slam'&&BOSSES[(level-1)%3]==='dragon'));
   for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}
@@ -412,8 +413,12 @@ function build(level){
     const P=(1+perm.dmg)*(1+.5*perm.flame)*(1+.3*Math.min(perm.rate,2)+.12*Math.max(0,perm.rate-2))*(1+.1*perm.cannon)*(1+.35*perm.pierce)*(1+.25*perm.ricochet);
     M=Math.max(Mo,Math.pow(P,.7)*lv);
   }
-  const CHS=pickCh(level),has=c=>CHS.list.includes(c);let lastBridge=-9;
-  const segs=Math.min(11,6+level*2), items=[];
+  const CHS=pickCh(level);if(level>=15&&level%10===0){const un=CHORDER.filter(c=>UNL[c]<=level&&!CHS.list.includes(c)&&!(c==='slam'&&BOSSES[(level-1)%3]==='dragon'));if(un.length)CHS.list.push(un[Math.floor(Math.random()*un.length)])}
+  const has=c=>CHS.list.includes(c);let lastBridge=-9;
+  // level shape: most roads vary a little; every 10th level is a long gauntlet, every level ending in 5 a short sprint
+  const shape=level<15?'normal':level%10===0?'gauntlet':level%10===5?'sprint':'normal';
+  const segs=level<15?Math.min(11,6+level*2):shape==='gauntlet'?14:shape==='sprint'?8:10+Math.floor(Math.random()*3), items=[];
+  const GR=1+.005*Math.max(0,level-10); // 4. armies keep growing slowly with level
   let z=40, n=10, prevBad=false, muls=0;
   for(let i=0;i<segs;i++){if(window.__seg)window.__seg(i); // reseed per stretch so a changed difficulty can't reshuffle later stretches
     // gate pair: one good / one bad, or both bad sometimes
@@ -427,6 +432,7 @@ function build(level){
     if(level>=2&&!nm&&Math.random()<.14)ops[Math.random()<.5?0:1]={k:'?'};
     if(ops.some(o=>o.k==='x'||o.k==='?'))muls++;
     if(Math.random()<.5)ops.reverse();
+    ops.forEach(o=>{if(o.k==='+')o.v=Math.round(o.v*GR);if(o.k==='u')o.add=Math.round((o.add||0)*GR)});
     items.push({t:'gate',z,ops,done:false,swap:has('swap')&&i>0&&Math.random()<.4,swT:R(.3,1.1)});
     n=Math.max(5,Math.max(...ops.map(o=>apply(o,n)))*.88); // expect some losses between gates
     let segCh=null;{const opts=CHS.list.filter(c=>['blade','flank','tower','bridge','wall','bomber','shaman','troll','wisp','geyser','iron','nest','slide','golem'].includes(c)&&!(c==='bridge'&&(i>=segs-1||i-lastBridge<=1)));
@@ -444,7 +450,7 @@ function build(level){
     if(i>0&&level>=5)pool.push('archer');
     if(i>0&&level>=6)pool.push('spikes');
     {const v=ops.map(o=>o.k==='?'?n:apply(o,n));LB=Math.random()<.55?(v[0]>=v[1]?-1:1):0;}
-    const threats=1+(Math.random()<Math.min(.75,NL*.07)?1:0)+(NL>=8&&Math.random()<.3?1:0)+(DIFF>1.5?1:0)+(DIFF>2.3?1:0);
+    const threats=1+(Math.random()<Math.min(.75,NL*.07)?1:0)+(NL>=8&&Math.random()<.3?1:0)+(DIFF>1.5?1:0)+(DIFF>2.3?1:0)+(DIFF>3?1:0)+(DIFF>3.8?1:0);
     SEG=i;
     if(guard>=0){const gx=guard?.5:-.5,k=4+Math.floor(NL/2);for(let j=0;j<k;j++)items.push(mon('gob',z+(5+j*.9)*GAP,gx+R(-.25,.25),hpBase*1.2,.09,1.5));items.push(mon('knight',z+(9+k*.9)*GAP,gx,hpBase*3,.14,1.5))}
     const calm=i<2||segCh;
@@ -485,7 +491,7 @@ function build(level){
   // night: one torch crate partway in lights the road for a few seconds
   if(has('night')){const hp=Math.round(TEMP.torch.hp*1.5+NL*4);items.push({t:'crate',w:'torch',z:z*R(.35,.5),x:R(-.5,.5),hp,max:hp})}
   if(has('moat'))items.push({t:'bridge',z:z+24-36,len:18,hw:.3,done:false,moat:true});
-  return {arm:Math.sqrt(M),items,len:z+24,def,gate,level,ch:CHS.list,fresh:CHS.fresh,ice:has('ice'),ctow:has('ctower'),slam:has('slam'),night:has('night'),cata:has('catapult'),worm:has('worm'),moon:has('moon')};
+  return {arm:Math.sqrt(M),items,len:z+24,def,gate,level,shape,ch:CHS.list,fresh:CHS.fresh,ice:has('ice'),ctow:has('ctower'),slam:has('slam'),night:has('night'),cata:has('catapult'),worm:has('worm'),moon:has('moon')};
 }
 
 let scT=0;
@@ -539,7 +545,7 @@ const crowdR=n=>Math.min(.6,.03*Math.sqrt(Math.min(n,160))+.05);
 const pop=(txt,col)=>{if(!S)return;if(/^[−+\-]\d+$/.test(txt)){if(Math.abs(parseInt(txt.replace('−','-')))<Math.max(3,S.n*.04))return;S.nums.push({txt,col,t:.8,x:R(-.4,.4)});if(S.nums.length>2)S.nums.shift();return}
   S.pops=S.pops.filter(q=>q.txt!==txt);S.pops.push({txt,col,t:1.5});if(S.pops.length>2)S.pops.shift()};
 function addN(v){S.n+=v}
-const HZ=()=>Math.min(2.4,.6+.4*DIFF); // hazards hit harder when you're winning comfortably
+const HZ=()=>Math.min(1.9,.7+.3*DIFF); // share-of-army hazards grow slowly; difficulty adds more monsters instead // hazards hit harder when you're winning comfortably
 function boom(x,z,col,k=10){k=Math.ceil(k*.5);for(let i=0;i<k;i++)S.fx.push({x,z,vx:R(-.5,.5),vz:R(-4,4),vy:R(3,8),y:0,life:1,col})}
 
 // ---------- firing
@@ -563,9 +569,9 @@ function fire(dt){
 }
 
 // ---------- hero powers
-const QF=()=>META.quick?.85:1, DOMEDUR=()=>3.5+1.1*Math.min(4,perm.dome);
+const QF=()=>META.quick?.85:1, DOMEDUR=()=>3.5+1.1*Math.min(5,perm.dome);
 // dome recharge only starts once the dome is gone: at least 10s of exposure between domes
-const AB={meteor:{cd:()=>15/(1+.45*perm.meteor)*QF()*(HM('esergeant')?.6:1)},dome:{cd:()=>DOMEDUR()+Math.max(10,14/(1+.1*perm.dome))*QF()},rally:{cd:()=>30*QF()}};
+const AB={meteor:{cd:()=>15/(1+.45*perm.meteor)*QF()*(HM('esergeant')?.6:1)},dome:{cd:()=>DOMEDUR()+Math.max(10,14/(1+.1*perm.dome))*QF()},rally:{cd:()=>22*QF()}};
 const dome=x=>S.domeT>0?Math.ceil(x*.25):x;
 function useAb(k){if(coach&&coach.k==='p_'+k)endCoach();
   if(!S||S.phase==='over'||paused||S.ab[k]>0)return;
@@ -669,7 +675,7 @@ function hitFoe(b,f){
   if(!b.meteor)S.dd=(S.dd||0)+Math.max(0,hp0-Math.max(0,f.hp)); // measured firepower (arrows and cannon)
   boom(f.x,f.z-S.z,armour?'#cfd6de':b.hot?'#ff9a1f':'#fff',2);
   if(f.hp<=0){
-    f.done=true;
+    f.done=true;if(S.ab)for(const k in S.ab)S.ab[k]=Math.max(0,S.ab[k]-.12); // every kill speeds up your hero powers
     if(f.t==='mon'||f.t==='squad'){const nm=f.t==='squad'?(f.castle?'garrison squads':'red squads'):NAMES[f.kind];S.log.kills[nm]=(S.log.kills[nm]||0)+1}
     if(f.kind==='slime'&&f.size<3&&f.max>=4)[-1,1].forEach(sd=>L.items.push(mon('slime',f.z+.5,Math.max(-.85,Math.min(.85,f.x+sd*.14)),f.max/2,.14-f.size*.02,2.8,{size:f.size+1,lf:f.lf})));
     if(f.t==='crate'){S.temp[f.w]=(f.w==='torch'?6:9)*(HM('equarter')?2:1);S.log.crates.push(TEMP[f.w].name);pop(TEMP[f.w].name+'!','#f2b705');boom(f.x,f.z-S.z,'#f2b705',18)}
@@ -711,16 +717,22 @@ function update(dt){
     S.mustered=true;S.log.castleAt=S.n;S.log.mix=Object.keys(S.mix).filter(k=>S.mix[k]>.01).map(k=>UNITS[k].sh+' '+Math.round(S.mix[k]*100)+'%').join(' ');
     S.sally=Math.round(S.def*Math.min(.6,.3*DIFF));S.def-=S.sally; // more sallies when you're dominating
     scoutChip(`Castle: <b>${S.def+S.sally}</b> shield troops · <b>Cavalry</b>, <b>Knights</b> or <b>Dome</b>`);
-    S.gateMax=S.gateHP=L.gate;
+    { // the gate should take real effort: about 8 to 15 seconds of your actual firepower, more at higher difficulty
+      const T=8+2*Math.min(3.5,Math.max(0,DIFF-1)),gd=(S.rdps||armyDps()*.2)/L.arm*(HM('msiege')?1.5:1)*.6;
+      S.gateMax=S.gateHP=Math.round(Math.max(L.gate,gd*T))}
     if(L.ctow){[-.72,.72].forEach(x=>L.items.push(mon('tower',castleZ+1,x,L.gate*.3,.14,0,{castle:true,shootT:R(.3,.9),lf:0})));scoutChip('Castle towers: <b>knock out both</b>, then the gate');pop('Shoot the two towers first!','#b3261e')}
   }
   if(dist<75){
     // garrison marches out of the gate in waves
+    if(S.sally<=0&&!S.gateBroken&&S.mustered){S.reinf=(S.reinf||0)+dt;if(S.reinf>3.2){S.reinf=0;S.sally+=Math.max(3,Math.round(L.def*.1))}} // reinforcements until the gate falls
     if(S.sally>0&&!S.gateBroken){S.waveT-=dt;if(S.waveT<=0){
       S.waveT=Math.max(.7,(1.8-NL*.08)/Math.max(1,DIFF));
       const wv=Math.min(S.sally,Math.max(3,Math.round(L.def*R(.08,.12))));S.sally-=wv;
       L.items.push({t:'squad',castle:true,shield:true,z:castleZ+3,x:R(-.5,.5),hp:wv,max:wv,spd:2.2+NL*.12,done:false});
     }}
+    if(S.mustered&&!S.gateBroken&&!S.gCal&&S.gateHP<S.gateMax){ // after 1s of real fire at the gate, size it to last 8-15s
+      if(S.g0==null){S.g0=S.t;S.gh0=S.gateHP}else if(S.t-S.g0>=1){S.gCal=1;const rate=(S.gh0-S.gateHP)/(S.t-S.g0),T=7+1.5*Math.min(3.5,Math.max(0,DIFF-1)),nm=Math.round(rate*T);
+        if(nm>S.gateMax){S.gateHP+=nm-S.gateMax;S.gateMax=nm}}}
     if(S.gateHP<=0&&!S.gateBroken&&S.mustered){
       S.gateBroken=true;S.log.gateT=Math.round(S.t);pop('Gate broken! 3 charge waves coming!','#1d1a17');S.shake=.5;
       for(let i=0;i<30;i++)boom(R(-.3,.3),castleZ-S.z+4,'#6b5a44',1);
@@ -877,7 +889,7 @@ function update(dt){
     else{S.n=Math.max(0,apply(op,S.n));const d=S.n-b;pop((d>=0?'+':'')+d,d>=0?'#2b9de0':'#e0402e')}
     it.hit=side;
     {const o=it.ops[1-side];S.log.gates.push(`${it.ops[side].k==='?'?'?='+label(op):label(op)} (${b}→${S.n}, other ${label(o)})`);if(S.n<b)lost('gates',b-S.n)}
-    if((HM('mmedic')||HM('esurgeon'))&&S.lsg>0&&S.n>0){const h=Math.round(S.lsg*((HM('mmedic')?.3:0)+(HM('esurgeon')?.2:0)));if(h>0){S.n+=h;pop('Medics +'+h,'#2fae5a');S.log.healed=(S.log.healed||0)+h}}S.lsg=0;
+    if((HM('mmedic')||HM('esurgeon'))&&S.lsg>0&&S.n>0){const h=Math.round(S.lsg*((HM('mmedic')?.2:0)+(HM('esurgeon')?.1:0)));if(h>0){S.n+=h;pop('Medics +'+h,'#2fae5a');S.log.healed=(S.log.healed||0)+h}}S.lsg=0;
     S.log.peak=Math.max(S.log.peak,S.n);
     if(S.n<=0)return lose('A bad gate wiped out your army.');
   }
@@ -948,14 +960,14 @@ function win(){
   MPH=Math.min(1,MPH+.2);S.phase='over';S.log.result='won';S.log.endN=S.n;S.log.time=S.t;const nl=L.level+1;
   if(nl>best){best=nl;try{localStorage.setItem('gr-best',best)}catch(e){}}
   const own=perm.mast||[];
-  const pool=Object.keys(PERM).filter(k=>perm[k]<PMAX[k]).concat(Object.keys(MAST).filter(k=>!own.includes(k)&&!MAST[k].elite));
+  const pool=Object.keys(PERM).filter(k=>perm[k]<(L.level>=90?PMAX[k]:PMAX0[k])).concat(Object.keys(MAST).filter(k=>!own.includes(k)&&!MAST[k].elite));
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   // elite masteries you've unlocked and don't hold are offered first
   const el=Object.keys(MAST).filter(k=>MAST[k].elite&&MAST[k].lvl<=L.level&&!own.includes(k));if(el.length)pool.unshift(pick(el));
   const opts=pool.slice(0,3);
   const full=own.length>=MSL();
   const card=k=>MAST[k]?`<button class="choice${MAST[k].elite?' elite':''}" data-k="${k}"><span class="chip ${MAST[k].elite?'e':'m'}">${MAST[k].elite?'Elite mastery':'Mastery'}${full?' · swap':''}</span><b>${MAST[k].name}</b><span class="d">${MAST[k].desc}</span></button>`
-    :`<button class="choice" data-k="${k}"><span class="chip p">${perm[k]?'Upgrade · rank '+(perm[k]+1)+' of '+PMAX[k]:'New power'}</span><b>${PERM[k].name}</b><span class="d">${PERM[k].desc}</span></button>`;
+    :`<button class="choice" data-k="${k}"><span class="chip p">${perm[k]?(perm[k]>=PMAX0[k]?'Veteran rank ':'Upgrade · rank ')+(perm[k]+1)+' of '+PMAX[k]:'New power'}</span><b>${PERM[k].name}</b><span class="d">${PERM[k].desc}</span></button>`;
   const hint=opts.some(k=>MAST[k])?(full?`Mastery slots full (${MSL()}): you'll swap one out.`:`Mastery slots: ${own.length} of ${MSL()} used.`):'';
   $('ch').innerHTML=(opts.length?`<p class="esub">Pick a reward to start level ${nl}.${hint?' '+hint:''}</p>`+opts.map(card).join(''):'')+`<button class="choice skip" data-k=""><b>Skip ▶ level ${nl}</b></button>`;
   $('ch').onclick=e=>{const b=e.target.closest('.choice');if(!b)return;const k=b.dataset.k;
