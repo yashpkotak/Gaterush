@@ -1186,12 +1186,14 @@ SAVE=SAVEN;
 showBest();
 const META0={gems:0,vet:0,head:0,unit:0,quick:0,life:0,at:0};
 let META=Object.assign({},META0);try{Object.assign(META,JSON.parse(localStorage.getItem('gr-meta')||'{}'))}catch(e){}
+// runs from before Second wind applied mid-run: give them the lives already bought, once
+if(SAVEH&&SAVEH.run&&SAVEH.run.lifeAt==null){SAVEH.run.lives=(SAVEH.run.lives||0)+(META.life||0);SAVEH.run.lifeAt=META.life||0;try{localStorage.setItem('gr-hsave',JSON.stringify(SAVEH))}catch(e){}}
 const SHOP=[
   {k:'vet',name:'Veteran start',desc:'+15 soldiers at the start of every level',max:5,cost:r=>8+r*8},
   {k:'unit',name:'Drill sergeant',desc:'Unit gates convert 10% more of your army',max:3,cost:r=>15+r*15},
   {k:'quick',name:'Quick recharge',desc:'All hero powers recharge 15% faster',max:1,cost:()=>30},
   {k:'head',name:'Head start',desc:'Begin every new run with a random permanent upgrade',max:3,cost:r=>20+r*20},
-  {k:'life',name:'Second wind',desc:'+1 life in hardcore runs',max:2,cost:r=>50+r*50}];
+  {k:'life',name:'Second wind',desc:'+1 life in hardcore runs, including the one you are on',max:2,cost:r=>50+r*50}];
 if(SAVEH&&SAVEH.level)META.hbest=Math.max(META.hbest||0,SAVEH.level);setTimeout(showBest);
 function saveMeta(){META.at=Date.now();try{localStorage.setItem('gr-meta',JSON.stringify(META))}catch(e){}cloudPut('meta',Object.assign({},META))}
 function renderShop(){
@@ -1200,13 +1202,16 @@ function renderShop(){
     return `<button class="choice" data-k="${it.k}" ${mx||META.gems<c?'disabled style="opacity:.5"':''}><b>${it.name}</b><span class="d">${it.desc}</span><span class="ft"><small>${mx?'Maxed':META.gems<c?c+' gems · need '+(c-META.gems)+' more':'Cost: '+c+' gems'}</small><i class="rk">${r}/${it.max}</i></span></button>`}).join('');
 }
 $('shopl').onclick=e=>{const b=e.target.closest('.choice');if(!b||b.disabled)return;const it=SHOP.find(x=>x.k===b.dataset.k),r=META[it.k]||0,c=it.cost(r);
-  if(r>=it.max||META.gems<c)return;META.gems-=c;META[it.k]=r+1;saveMeta();renderShop();refreshStart()};
+  if(r>=it.max||META.gems<c)return;META.gems-=c;META[it.k]=r+1;saveMeta();
+  // Second wind also adds the life to a hardcore run already in progress, not just future runs
+  if(it.k==='life'&&SAVEH&&SAVEH.run){SAVEH.run.lives=(SAVEH.run.lives||0)+1;SAVEH.run.lifeAt=META.life;try{localStorage.setItem('gr-hsave',JSON.stringify(SAVEH))}catch(e){}cloudPut('hsave',{level:SAVEH.level,perm:Object.assign({},SAVEH.perm),diff:SAVEH.diff,adapt:SAVEH.adapt,bal:6,mph:SAVEH.mph,at:Date.now(),hard:true,lives:SAVEH.run.lives})}
+  renderShop();refreshStart();showCont()};
 function refreshStart(){$('shopb').textContent='💎 Shop · '+META.gems}
 $('shopb').onclick=()=>{renderShop();$('shop').classList.add('on')};
 $('shopx').onclick=()=>{$('shop').classList.remove('on');refreshStart()};
 refreshStart();
 function newRun(hard){
-  RUN={levels:[],hard,lives:hard?3+(META.life||0):0,gems:0};ADAPT=1;MPH=1;perm=Object.assign({},PERM0);
+  RUN={levels:[],hard,lives:hard?3+(META.life||0):0,lifeAt:META.life||0,gems:0};ADAPT=1;MPH=1;perm=Object.assign({},PERM0);
   const ks=Object.keys(PERM);for(let i=0;i<(META.head||0);i++)perm[pick(ks)]++;
   startLevel(1);
 }
@@ -1229,7 +1234,7 @@ function showBest(){ // best = the highest level you've actually played (older s
   $('bestS').textContent='Best level reached: '+best+(hb?' · hardcore: '+hb:'')}
 // iPhone home-screen app: iOS can hand the page a viewport one status bar shorter than the screen,
 // which left a strip of page background at the bottom. Size the game to the real screen height there.
-const BUILD='Dec 3 19:13'; // the phone app build stamps its build time here, so run reports show which version was played
+const BUILD='Dec 3 19:15'; // the phone app build stamps its build time here, so run reports show which version was played
 function fitScreen(){if(navigator.standalone===true)document.documentElement.classList.add('ios-app')} // iOS home-screen app only
 function showStart(){$('buildS').textContent='Version '+BUILD;endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();showCont();$('start').classList.add('on')}
 function showCont(){
