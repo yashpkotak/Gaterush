@@ -461,7 +461,9 @@ function build(level){
   const shape=level<15?'normal':level%10===0?'gauntlet':level%10===5?'sprint':'normal';
   const segs=level<15?Math.min(11,6+level*2):shape==='gauntlet'?14:shape==='sprint'?8:10+Math.floor(Math.random()*3), items=[];
   const GR=1+.005*Math.max(0,level-10); // 4. armies keep growing slowly with level
-  let z=40, n=10, prevBad=false, muls=0;const segN=[];
+  // plan from the army you really start with (upgrades and Veteran start included), not a flat 10:
+  // every x2/x3 gate multiplies it, and a low guess left castles and bosses far too weak for upgraded armies
+  let z=40, n=12+perm.recruit*10+(NL-1)*4+(META.vet||0)*15+(HM('evanguard')?100:0), prevBad=false, muls=0;const segN=[];
   const forkAt=level>=12?(shape==='gauntlet'?[Math.floor(segs/3),Math.floor(segs*2/3)]:[Math.floor(segs/2)]):[]; // road forks: risky side vs safe side
   for(let i=0;i<segs;i++){if(window.__seg)window.__seg(i);segN.push({z,n:Math.max(n,12+perm.recruit*10+(NL-1)*4)}); // reseed per stretch so a changed difficulty can't reshuffle later stretches
     // gate pair: one good / one bad, or both bad sometimes
@@ -477,7 +479,8 @@ function build(level){
     if(Math.random()<.5)ops.reverse();
     ops.forEach(o=>{if(o.k==='+')o.v=Math.round(o.v*GR);if(o.k==='u')o.add=Math.round((o.add||0)*GR)});
     items.push({t:'gate',z,ops,done:false,swap:has('swap')&&i>0&&Math.random()<.4,swT:R(.3,1.1)});
-    n=Math.max(5,Math.max(...ops.map(o=>apply(o,n)))*.88); // expect some losses between gates
+    // a good player's army: best gate each time, unit gates add their soldiers, mysteries count a little above even, ~3% lost per stretch
+    n=Math.max(5,Math.max(...ops.map(o=>o.k==='u'?n+(o.add||0):o.k==='?'?n*1.25:apply(o,n)))*.97);
     let segCh=null;{const opts=CHS.list.filter(c=>['blade','flank','tower','bridge','wall','bomber','shaman','troll','wisp','geyser','iron','nest','slide','golem'].includes(c)&&!(c==='bridge'&&(i>=segs-1||i-lastBridge<=1)));
       if(i>=2&&opts.length&&Math.random()<Math.min(.8,.5+.2*DIFF))segCh=[pick(opts)];if(i===2&&CHS.fresh&&opts.includes(CHS.fresh))segCh=[CHS.fresh];
       if(false){const o2=opts.filter(c=>c!==segCh[0]&&c!=='bridge');if(o2.length)segCh.push(pick(o2))}} // two at once when you're dominating
@@ -816,7 +819,7 @@ function update(dt){
       for(let i=0;i<30;i++)boom(R(-.3,.3),castleZ-S.z+4,'#6b5a44',1);
       S.def+=S.sally;S.sally=0;
       for(const f of L.items)if(f.wall&&!f.done){f.done=true;S.def+=2} // wall archers climb down to join the last stand
-      if(S.def>0){const nw=5;for(let j=0;j<nw;j++){const h=Math.max(1,Math.round(S.def*.35/nw));L.items.push({t:'squad',castle:true,charge:true,shield:true,z:castleZ+3+j*7,x:R(-.35,.35),hp:h,max:h,spd:3.6,done:false})}} // the garrison pours out in waves you can shoot down
+      if(S.def>0){const nw=5;for(let j=0;j<nw;j++){const h=Math.max(1,Math.round(S.def*.28/nw));L.items.push({t:'squad',castle:true,charge:true,shield:true,z:castleZ+3+j*7,x:R(-.35,.35),hp:h,max:h,spd:3.6,done:false})}} // the garrison pours out in waves you can shoot down
       S.def=0;
     }
     if(!S.boss&&S.gateBroken){
