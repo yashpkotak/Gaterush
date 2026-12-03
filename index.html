@@ -292,7 +292,7 @@ function size(){const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.cl
 const ro=new ResizeObserver(size);ro.observe(cv);size();
 
 let best=1;try{best=+localStorage.getItem('gr-best')||1}catch(e){}
-$('bestS').textContent='Best level reached: '+best;
+$('bestS').textContent='Best level: '+best;
 
 // ---------- weapons
 const TEMP={rapid:{name:'Rapid fire',hp:6},triple:{name:'Triple shot',hp:8},fire:{name:'Fire arrows',hp:10},torch:{name:'Torch',hp:8}};
@@ -1239,10 +1239,10 @@ $('lvgo').onclick=()=>{const raw=$('lvpick').value.trim(),n=Math.round(+raw);
 function showBest(){ // best = the highest level you've actually played (older saves counted the next, unplayed level)
   if(SAVEN){const pl=Math.max(SAVEN.level||1,...((SAVEN.run&&SAVEN.run.levels)||[]).map(l=>l.level||0));if(pl>best)best=pl;try{localStorage.setItem('gr-best',best)}catch(e){}}
   let hb=0;try{hb=META.hbest||0}catch(e){} // may run before META loads
-  $('bestS').textContent='Best level reached: '+best+(hb?' · hardcore: '+hb:'')}
+  $('bestS').textContent=hb?`Best level: ${best} normal · ${hb} hardcore`:'Best level: '+best}
 // iPhone home-screen app: iOS can hand the page a viewport one status bar shorter than the screen,
 // which left a strip of page background at the bottom. Size the game to the real screen height there.
-const BUILD='Dec 3 19:24'; // the phone app build stamps its build time here, so run reports show which version was played
+const BUILD='Dec 3 19:28'; // the phone app build stamps its build time here, so run reports show which version was played
 function fitScreen(){if(navigator.standalone===true)document.documentElement.classList.add('ios-app')} // iOS home-screen app only
 function showStart(){$('buildS').textContent='Version '+BUILD;endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();showCont();$('start').classList.add('on')}
 function showCont(){
