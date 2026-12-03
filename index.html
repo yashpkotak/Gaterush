@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>if(navigator.standalone===true)document.documentElement.classList.add('ios-app')</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -24,6 +25,13 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#4a9a40;font:16px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none}
 #wrap{position:fixed;inset:0}
+/* iPhone home-screen app: iOS shifts the page up under the status bar without giving it that height back,
+   leaving a status-bar-tall gap at the bottom (WebKit bugs 137145, 237961). Fixed positioning can't reach past it,
+   so in the app the page itself is made taller by the status bar and the game fills the page. */
+html.ios-app{height:calc(100% + env(safe-area-inset-top,0px))}
+html.ios-app body{position:relative;height:100%}
+html.ios-app #wrap{position:absolute;top:0;left:0;right:0;bottom:0}
+html.ios-app .rotate{position:absolute}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud{position:absolute;top:0;left:0;right:0;padding:max(10px,env(safe-area-inset-top)) 12px 10px;pointer-events:none}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -1217,11 +1225,7 @@ function showBest(){ // best = the highest level you've actually played (older s
   $('bestS').textContent='Best level reached: '+best+(hb?' · hardcore: '+hb:'')}
 // iPhone home-screen app: iOS can hand the page a viewport one status bar shorter than the screen,
 // which left a strip of page background at the bottom. Size the game to the real screen height there.
-function fitScreen(){const wr=document.getElementById('wrap');if(!wr)return;
-  const app=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
-  if(!app){wr.style.height='';wr.style.bottom='';return}
-  const port=innerHeight>=innerWidth,sh=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);
-  wr.style.bottom='auto';wr.style.height=Math.max(innerHeight,sh)+'px'}
+function fitScreen(){if(navigator.standalone===true)document.documentElement.classList.add('ios-app')} // iOS home-screen app only
 function showStart(){endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();showCont();$('start').classList.add('on')}
 function showCont(){
   const hasN=!!(SAVEN&&SAVEN.level),hasH=!!(SAVEH&&SAVEH.level);
