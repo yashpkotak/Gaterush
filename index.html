@@ -127,6 +127,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 @media (min-width:600px) and (min-height:800px){.ov .card,.hud,.abil,.coach{zoom:1.35}}
 #shopl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
 #shopl .choice{padding:8px 10px;text-align:left}#shopl .choice b{font-size:14px;display:block}#shopl .choice .d{display:block;font:700 12.5px/1.3 Nunito,sans-serif;color:#57504a;margin:2px 0}#shopl .choice small{font:800 12px Nunito,sans-serif}
+#shopl .choice{display:flex;flex-direction:column}#shopl .choice .d{flex:1}#shopl .ft{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px}#shopl .rk{font:normal 12px Bungee,sans-serif;background:var(--ink);color:#fff;border-radius:999px;padding:3px 8px;flex:none}
 #ch.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#ch.two .esub,#ch.two .skip{grid-column:1/-1}
 #ch.two .choice{padding:7px 9px}#ch.two .choice b{font-size:13px}#ch.two .choice .d{font-size:12px;line-height:1.25}
 @media (max-height:600px){#end h2{font-size:20px}#ch .esub{font-size:12px}#ch .choice .d{font-size:12px}.ov .card{padding:10px}}
@@ -155,7 +156,8 @@ body:has(.ov.on) .coach{display:none}
 .more{display:none;flex-direction:column;gap:10px;padding:12px}.more.on{display:flex}
 .more #rbox .btn{margin-top:8px}.more p:empty,.ov .stack p:empty,#end #eb:empty{display:none}
 #cont{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;gap:2px;padding:8px 16px}
-#cont small{font:800 15px Nunito,sans-serif;opacity:.75;letter-spacing:.02em}
+#cont small,#conth small{font:800 15px Nunito,sans-serif;opacity:.75;letter-spacing:.02em}
+#conth{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;gap:2px;padding:8px 16px;font-size:20px;min-height:58px;margin-top:0;background:#8b1e1e;color:#fff;box-shadow:0 6px 0 #4a0f0f}#conth small{opacity:.85}
 .tbtn{display:flex;align-items:center;justify-content:center;gap:6px;line-height:1}
 .lvrow{display:flex;align-items:center;gap:8px;justify-content:flex-start;flex-wrap:nowrap;text-align:left}
 .lvrow label{flex:1 1 auto;white-space:nowrap}
@@ -163,7 +165,6 @@ body:has(.ov.on) .coach{display:none}
 .lvrow input.bad{border-color:#c62828;box-shadow:0 5px 0 #c62828}
 .lvrow .btn,.more .lvrow .btn{flex:0 0 auto;width:auto;height:46px;min-height:46px;margin:0;padding:0 20px;display:flex;align-items:center}
 #lvmsg{margin:-2px 0 0;text-align:left;line-height:1.35}#lvmsg.err{color:#c62828;opacity:1;font-weight:800}
-@media (display-mode: standalone){html,body{height:100vh;background:#14203a}#wrap{bottom:auto;height:100vh}} /* iPhone home-screen app: fill to the very bottom */
 </style>
 <script src="three.min.js"></script>
 </head>
@@ -219,6 +220,7 @@ body:has(.ov.on) .coach{display:none}
       <path d="M166.9243833175542 117.36063832691885Q167.0423836346945 118.889800104114 166.87378538015957 120.15511775966894Q166.70518712562463 121.42043541522389 166.216832321391 122.50335315097277Q165.72847751715736 123.58627088672164 164.89474126741808 124.53806953495543Q164.0610050176788 125.48986818318922 162.84872934441046 126.39199194574205L168.15607085005064 134.34430627973373L159.4671122368523 136.7502854990454L155.80353468826485 128.63168462410275L153.37861085360282 128.89769342454093L153.65506239130607 137.08045374533205L145.2250679785636 137.73096831418243Q144.97816716546086 133.2535466887184 144.72448968243097 128.81609075188203Q144.47081219940108 124.3786348150457 144.24351602446754 119.89970036500293Q144.10875047425284 117.6421413263911 143.97701057319563 115.42379156411761Q143.84527067213838 113.20544180184412 143.7889236746004 110.9418314649174Q145.12191490739542 110.32621315200848 146.42931228506063 109.89006223177952Q147.73670966272581 109.45391131155058 149.065255543816 109.16403876530103Q150.39380142490617 108.87416621905149 151.77063352980704 108.6988958526595Q153.1474656347079 108.52362548626752 154.59820885922636 108.4116764674421Q156.83313761051159 108.23921446546782 158.96868554975777 108.69564475016276Q161.10423348900397 109.15207503485769 162.80712176733527 110.26311562406012Q164.51001004566658 111.37415621326255 165.6226451454403 113.14210738451766Q166.73528024521397 114.91005855577278 166.9243833175542 117.36063832691885ZM158.1899158042858 118.66573215959963Q158.12637717197947 117.84233735649455 157.84797497277876 117.17357250322895Q157.56957277357805 116.50480764996335 157.08989138801434 116.03892792967079Q156.61021000245066 115.57304820937824 155.93151866739203 115.33946057931249Q155.25282733233342 115.10587294924672 154.37061861472083 115.1739500552892Q153.97852585133748 115.20420654686363 153.60981978757007 115.28196180928228Q153.24111372380267 115.35971707170091 152.89579435965123 115.48497110496373L153.14489089222909 122.802101697154L153.6154022082891 122.76579390726468Q154.45840164956337 122.70074245037964 155.31416697772545 122.41777073676566Q156.1699323058875 122.13479902315169 156.83110199558237 121.63018707271618Q157.49227168527725 121.12557512228068 157.87891435924956 120.38576959516936Q158.26555703322188 119.64596406805806 158.1899158042858 118.66573215959963Z M197.88568167694518 121.48055390851522Q197.93069879019873 123.26931337553596 197.5597097491272 124.94069287379506Q197.18872070805565 126.61207237205414 196.44888848204954 128.08620837791184Q195.70905625604345 129.56034438376955 194.62887650415797 130.79718146201793Q193.54869675227252 132.0340185402663 192.18466609906585 132.93378912304968Q190.8206354458592 133.83355970583307 189.2012495503866 134.35620835794356Q187.58186365491397 134.87885701005402 185.75379079301365 134.92486351041205Q183.98468802343268 134.9693859301134 182.37128923038847 134.55759941350556Q180.7578904373443 134.14581289689775 179.3417351367015 133.36518319535537Q177.9255798360587 132.58455349381296 176.766380160465 131.46308157283897Q175.6071804848713 130.34160965186499 174.77571364957493 128.95619087378572Q173.94424681427856 127.57077209570643 173.4614062505999 125.97005351056913Q172.97856568692123 124.36933492543182 172.93453796077213 122.61988885329065Q172.89149962172752 120.90975617602906 173.2629833563513 119.25803337520975Q173.63446709097505 117.60631057439045 174.37429931698117 116.13217456853276Q175.11413154298728 114.65803856267507 176.18423559937673 113.41162048248293Q177.2543396557662 112.16520240229077 178.59821891798083 111.24626981561983Q179.94209818019544 110.32733722894889 181.52192333401237 109.79584961522298Q183.1017484878293 109.26436200149708 184.87085125741027 109.21983958179575Q187.72107238617957 109.1481090167214 190.09230894008493 109.97354452201957Q192.4635454939903 110.79898002731773 194.1658433392642 112.39851265837603Q195.8681411845381 113.99804528943433 196.84079880142832 116.30436068587022Q197.81345641831857 118.61067608230613 197.88568167694518 121.48055390851522ZM189.1709700460373 122.21127197914292Q189.14969822329113 121.36603398923202 188.88395441642817 120.57612141232356Q188.6182106095652 119.7862088354151 188.13086702411482 119.17889551131545Q187.64352343866446 118.5715821872158 186.93606415528336 118.20583820824434Q186.22860487190223 117.84009422927289 185.32439678967197 117.86285013267579Q184.4005320100019 117.88610072963093 183.68164399511778 118.23856824754009Q182.96275598023362 118.59103576544926 182.45644695787024 119.1840177190573Q181.95013793550683 119.77699967266533 181.69448456666316 120.56036493126828Q181.43883119781947 121.34373018987124 181.4605977141179 122.20862487722192Q181.48137484331187 123.03420616969304 181.73803234178328 123.85385113953731Q181.9946898402547 124.67349610938157 182.48327015958566 125.32995117708069Q182.97185047891662 125.9864062447798 183.6800518026261 126.38163526991094Q184.38825312633557 126.77686429504209 185.31211790600562 126.75361369808695Q186.23598268567565 126.73036310113181 186.96395700895135 126.34816319028684Q187.69193133222703 125.96596327944188 188.18742261876605 125.33391527773038Q188.6829139053051 124.70186727601889 188.93782523382043 123.88901697125625Q189.19273656233574 123.07616666649362 189.1709700460373 122.21127197914292Z M228.76856822400606 134.38314024879637 218.9845221073944 135.36973195199693 217.92884199167844 130.89480766254528 213.4474314501271 130.7700750691389 212.34102753263852 135.18482135299976 202.34417338123126 133.9230487665313 210.89568745997994 107.95991162104613 221.8393575201462 107.71373542267114ZM217.38865512363677 124.86058836834644 216.08523293656447 117.9789631685274 214.44035871472144 124.77852745163173Z M256.7242488050353 122.55389903465405Q256.50881605520027 125.29826527459336 255.6300062766698 127.44816258172986Q254.75119649813936 129.59805988886635 253.35218229752041 131.2140358433687Q251.95316809690144 132.83001179787104 250.11159053551424 133.92802292916286Q248.27001297412704 135.02603406045466 246.1298140612564 135.65682664070482Q243.9896151483858 136.287619220955 241.6170958319963 136.48598299290876Q239.24457651560678 136.6843467648625 236.7746468996614 136.49045729001094Q235.8533239476818 136.4181334382806 234.9750532410912 136.29988065726326Q234.09678253450062 136.18162787624593 233.1831536093008 136.01129094451775L235.79710364499346 109.74766682306654Q238.00724959240455 109.23084385223784 240.31326703401555 109.12587674421403Q242.61928447562653 109.02090963619023 244.87358531557666 109.19787225212617Q247.67675940351467 109.41792141802914 249.96290469315616 110.44549054872627Q252.24904998279766 111.47305967942341 253.8298343409268 113.19474764135724Q255.41061869905593 114.91643560329106 256.181305348387 117.28457373500464Q256.9519919977181 119.65271186671822 256.7242488050353 122.55389903465405ZM248.5886927024313 123.17755626268074Q248.69139080765297 122.12055380406011 248.52329837545665 121.12118793713222Q248.3552059432603 120.12182207020433 247.8557753934773 119.32326540157602Q247.3563448436943 118.52470873294772 246.52999166557856 117.99633982129545Q245.7036384874628 117.46797090964318 244.51095652220116 117.3348985509302L242.7727925615203 129.42696825642284Q243.962798769698 129.34287303378463 244.9702605170337 128.82039470824014Q245.97772226436936 128.29791638269563 246.7420919706944 127.48022756085167Q247.50646167701944 126.66253873900772 247.9725775809111 125.62420287147265Q248.4386934848027 124.5858670039376 248.5671494274478 123.45199288667466Z" fill="#fff" stroke="#14183a" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/></g></svg></div>
     <p class="tag">Lead your army. Storm the castle.</p>
     <button class="btn big" id="cont" style="display:none"></button>
+    <button class="btn big hard" id="conth" style="display:none"></button>
     <button class="btn big" id="play">Play</button>
     <div class="trow">
       <button class="tbtn" id="shopb"></button>
@@ -550,7 +552,7 @@ function build(level){
       for(const f of grp){const c=cap*(f.kind==='nest'?2.5:1)*(f.iron?.5:(f.kind==='knight'||f.shield)?.4:1);if(f.hp>c){f.max=Math.max(1,Math.round(f.max*c/f.hp));f.hp=Math.max(1,Math.round(c))}}}
     // boss: about (8+threat) seconds of a typical army's arrows; dodging opens weak-spot windows that cut that sharply.
     // Each boss attack that lands costs a fixed number of soldiers, so three or four careless hits can still lose the level.
-    var nExp=Math.max(n,12+perm.recruit*10+(NL-1)*4);var bossHP=edps(nExp)*(8+DIFF),bossK=Math.max(5,Math.round(nExp*(.2+.025*DIFF))),guardHP=Math.max(4,edps(nExp)*.45);
+    var nExp=Math.max(n,12+perm.recruit*10+(NL-1)*4);var bossHP=edps(nExp)*(8+DIFF)*1.2,bossK=Math.max(5,Math.round(nExp*(.2+.025*DIFF))),guardHP=Math.max(4,edps(nExp)*.45);
   }
   return {nExp,bossHP,bossK,guardHP,arm:Math.sqrt(M),items,len:z+24,def,gate,level,shape,ch:CHS.list,fresh:CHS.fresh,ice:has('ice'),ctow:has('ctower'),slam:has('slam'),night:has('night'),cata:has('catapult'),worm:has('worm'),moon:has('moon')};
 }
@@ -558,11 +560,12 @@ function build(level){
 let scT=0;
 function scoutChip(h){const sc=$('scout');sc.innerHTML=h;sc.classList.remove('dim');clearTimeout(scT);scT=setTimeout(()=>sc.classList.add('dim'),4500)}
 function persist(level){
-  const at=Date.now();SAVE={level,perm,run:RUN,diff:DIFF,adapt:ADAPT,at,bal:6,mph:MPH};
-  try{localStorage.setItem('gr-save',JSON.stringify(SAVE))}catch(e){}
-  cloudSave({level,perm:Object.assign({},perm),diff:DIFF,bal:5,mph:MPH,at,hard:!!(RUN&&RUN.hard),lives:(RUN&&RUN.lives)||0});
+  const at=Date.now(),hard=!!(RUN&&RUN.hard);SAVE={level,perm,run:RUN,diff:DIFF,adapt:ADAPT,at,bal:6,mph:MPH};
+  if(hard){SAVEH=SAVE;META.hbest=Math.max(META.hbest||0,level);saveMeta()}else SAVEN=SAVE; // normal and hardcore keep separate saves
+  try{localStorage.setItem(hard?'gr-hsave':'gr-save',JSON.stringify(SAVE))}catch(e){}
+  cloudPut(hard?'hsave':'save',{level,perm:Object.assign({},perm),diff:DIFF,adapt:ADAPT,bal:6,mph:MPH,at,hard,lives:(RUN&&RUN.lives)||0});
 }
-function startLevel(level){if(level>best){best=level;try{localStorage.setItem('gr-best',best)}catch(e){}}endCoach();coachCd=1.5;DIFF=window.__fd||Math.min(5.5,Math.max(.6,BASE(level)*ADAPT));
+function startLevel(level){if(level>best&&!(RUN&&RUN.hard)){best=level;try{localStorage.setItem('gr-best',best)}catch(e){}}endCoach();coachCd=1.5;DIFF=window.__fd||Math.min(5.5,Math.max(.6,BASE(level)*ADAPT));
   L0=level;{ // same level number = same road, challenges and crates, so a retry is a true retry
     if(!META.seed){META.seed=1+Math.floor(Math.random()*1e9);saveMeta()}
     let t=(META.seed^Math.imul(level,2654435761))>>>0;const rnd=Math.random;
@@ -679,7 +682,7 @@ function thunder(){
     const x=f.t==='wall'?(f.side?.5:-.5):f.x;
     if(S.bolts.length<16)S.bolts.push({x,z:f.z,y:f.wall?6:.6,t:.55,sd:Math.random()*1e4});
     if(f.t==='wall'){f.hp-=dmg*.6;if(f.hp<=0){f.done=true;pop('Wall smashed!','#c9971a');kills++}continue}
-    hitFoe({dmg:f===S.boss?dmg*.15:dmg,meteor:true,big:true,hits:new Set()},f);if(f.done)kills++;else f.stun=1;
+    hitFoe({dmg:f===S.boss?dmg*.15:dmg,meteor:true,big:true,src:'thunder',hits:new Set()},f);if(f.done)kills++;else f.stun=1;
   }
   if(S.mustered&&!S.gateBroken&&L.len+4-S.z<range){const gd=Math.min(Math.round(dmg*.5/L.arm*(HM('msiege')?1.5:1)),Math.round(S.gateMax*.25));S.gateHP=Math.max(0,S.gateHP-gd);S.bolts.push({x:0,z:L.len+4,t:.55,sd:7});pop('Gate −'+gd,'#d8461f')}
   if(!S.bolts.length)S.bolts.push({x:S.x+R(-.3,.3),z:S.z+R(12,30),t:.55,sd:3});
@@ -699,7 +702,7 @@ function meteorHit(){
   let kills=0;
   for(const f of L.items){
     if(f.done||(f.t!=='mon'&&f.t!=='squad'))continue;
-    if(Math.abs(f.z-m.z)<9){hitFoe({dmg,meteor:true,big:true,hits:new Set()},f);if(f.done)kills++;else{f.stun=1.3;if(f.charge)f.z+=7}}
+    if(Math.abs(f.z-m.z)<9){hitFoe({dmg,meteor:true,big:true,src:'cannon',hits:new Set()},f);if(f.done)kills++;else{f.stun=1.3;if(f.charge)f.z+=7}}
   }
   if(S.mustered&&!S.gateBroken&&Math.abs(L.len+4-m.z)<10){const gd=Math.min(Math.round(dmg*.6/L.arm*(HM('msiege')?1.5:1)),Math.round(S.gateMax*.35));S.gateHP=Math.max(0,S.gateHP-gd);pop('Gate −'+gd,'#d8461f')}
   else if(kills>1)pop('Meteor! '+kills+' down','#d8461f');
@@ -732,11 +735,13 @@ addEventListener('keydown',e=>{if(e.key==='1')useAb('meteor');if(e.key==='2')use
 function stagger(f){if(!f||f.done)return;f.stagT=S.t+1.8;pop('Dodged! Weak spot open ×2.5','#f2b705');boom(f.x,f.z-S.z,'#f2b705',14)}
 const STAG=f=>f&&f.stagT>S.t;
 function hitFoe(b,f){
+  if(f.inv)return false; // a boss still coming out of the gate can't be hurt yet
   if(b.big){if(b.hits.has(f))return false;b.hits.add(f)}
   const arm=(f.kind==='knight'||f.shield)&&!b.meteor, armour=arm&&!b.hot&&!b.big, hv=f.charge?.75:1;
   const hp0=f.hp,sm=STAG(f)?2.5:1;
   f.hp-=sm*(arm?b.dmg*(b.big?.5:b.hot?.6:1/3)*hv:b.dmg)/(f.castle&&(f.t==='squad'||f.kind==='tower')?L.arm/(HM('msiege')?1.5:1):1);
   if(f.iron&&!b.big)f.hp=hp0-(hp0-f.hp)*(b.hot?.8:.5); // ironclads shrug off part of each arrow; fire arrows bite through
+  if(f===S.boss&&window.__bsrc)window.__bsrc[b.src||'arrows']=(window.__bsrc[b.src||'arrows']||0)+Math.round(hp0-Math.max(0,f.hp));
   if(!b.meteor)S.dd=(S.dd||0)+Math.max(0,hp0-Math.max(0,f.hp)); // measured firepower (arrows and cannon)
   boom(f.x,f.z-S.z,armour?'#cfd6de':b.hot?'#ff9a1f':'#fff',2);
   if(f.hp<=0){
@@ -808,9 +813,9 @@ function update(dt){
     }
     if(!S.boss&&S.gateBroken){
       const bt=S.bossType;
-      if(bt==='warlord')S.boss=mon('boss',castleZ+7,0,L.bossHP,.3,1.3+NL*.08,{castle:true,lf:1/Math.sqrt(M)});
-      if(bt==='giant')S.boss=mon('giant',castleZ+7,0,L.bossHP*1.1,.36,.9,{castle:true,throwT:1.5,lf:1/Math.sqrt(M)});
-      if(bt==='dragon')S.boss=mon('dragon',castleZ-1,0,L.bossHP*.8,.35,0,{castle:true,brT:1.5,st:'idle',lf:1/Math.sqrt(M)});
+      if(bt==='warlord')S.boss=mon('boss',castleZ+7,0,L.bossHP,.3,1.3+NL*.08,{castle:true,lf:1/Math.sqrt(M),inv:true,outZ:castleZ-2});
+      if(bt==='giant')S.boss=mon('giant',castleZ+7,0,L.bossHP*.8,.36,.9,{castle:true,throwT:1.5,lf:1/Math.sqrt(M),inv:true,outZ:castleZ-2});
+      if(bt==='dragon')S.boss=mon('dragon',castleZ+8,0,L.bossHP*.83,.35,0,{castle:true,brT:1.5,st:'idle',lf:1/Math.sqrt(M),inv:true,outZ:castleZ-1});
       L.items.push(S.boss);pop('The '+BOSSNAME[bt]+' appears!','#8b1e1e');S.shake=.4;
     }
   }
@@ -838,7 +843,7 @@ function update(dt){
   }
   // boss slams: a red zone flashes, then the boss hits it
   const gol=L.items.find(f=>f.kind==='golem'&&!f.done&&f.z-S.z<40&&f.z-S.z>2);
-  if(!(S.tele&&S.tele.src==='dive')&&(gol||((L.slam||(S.boss&&S.boss.kind==='boss'))&&S.boss&&!S.boss.done&&S.boss.kind!=='dragon'&&S.boss.z-S.z<45))){
+  if(!(S.tele&&S.tele.src==='dive')&&(gol||((L.slam||(S.boss&&S.boss.kind==='boss'))&&S.boss&&!S.boss.done&&!S.boss.inv&&S.boss.kind!=='dragon'&&S.boss.z-S.z<45))){
     if(!S.tele){S.slT=(S.slT==null?1.2:S.slT)-dt;if(S.slT<=0){const zs=[[-1,-.25],[.25,1],[-.4,.4]],mine=zs.filter(z=>S.x>=z[0]&&S.x<=z[1]),zz=Math.random()<.7&&mine.length?pick(mine):pick(zs);S.tele={x0:zz[0],x1:zz[1],st:'warn',t:HM('mlook')?1.4:1}}}
     else{S.tele.t-=dt;if(S.tele.st==='warn'&&S.tele.t<=0){S.tele.st='hit';S.tele.t=.55;S.shake=.5;boom((S.tele.x0+S.tele.x1)/2,3,'#8b1e1e',14);
         const bossSlam=!gol&&S.boss&&!S.boss.done;
@@ -896,6 +901,9 @@ function update(dt){
         if(S.n<=0)return lose('Spike traps finished your army.')}}
       continue;
     }
+    if(f.inv){const sp=f.kind==='dragon'?5:f.kind==='giant'?3:4;f.z=Math.max(f.outZ,f.z-sp*dt);
+      if(f.z<=f.outZ){f.inv=false;pop(BOSSNAME[f.kind==='boss'?'warlord':f.kind]+' attacks!','#8b1e1e');S.shake=.3}
+      continue}
     if(f.kind==='dragon'){
       f.brT-=dt;
       if(f.st==='dive'){const te=S.tele;if(!te||te.src!=='dive'){f.st='idle';f.brT=1.4;continue}
@@ -918,6 +926,7 @@ function update(dt){
     if(f.warn&&!f.warned&&z0<48){f.warned=true;pop('Horde! Shoot them down!','#e0402e')}
     if(z0<60){
       if(f.stun>0)f.stun-=dt;else f.z-=f.spd*dt;
+      if(f===S.boss)f.z=Math.max(f.z,S.z+(f.kind==='giant'?9:6)); // bosses hold their ground in front of you and fight; they don't trade themselves for one hit
       if(f.flank&&z0<30)f.x+=Math.sign(S.x-f.x)*Math.min(Math.abs(S.x-f.x),1.1*dt);
       if(f.kind==='troll'){if(f.burnT>0)f.burnT-=dt;else f.hp=Math.min(f.max,f.hp+f.max*.15*dt)}
       if(f.kind==='spider'&&z0<30)f.x+=Math.sign(S.x-f.x)*Math.min(Math.abs(S.x-f.x),1*dt);
@@ -1063,7 +1072,7 @@ function lose(msg){$('stars').classList.remove('on');if(!S.mustered)ADAPT=Math.m
   if(RUN&&RUN.hard){
     RUN.lives--;
     if(RUN.lives<=0){
-      SAVE=null;try{localStorage.removeItem('gr-save')}catch(e){}cloudSave({level:0,at:Date.now()});
+      SAVE=SAVEH=null;try{localStorage.removeItem('gr-hsave')}catch(e){}cloudPut('hsave',{level:0,at:Date.now()});
       return showEnd('Run over',`${msg} You reached level ${L.level} and earned ${RUN.gems||0} ${(RUN.gems||0)===1?'gem':'gems'} this run (${META.gems} total). Spend them in the gem shop.`,'Back to start',showStart);
     }
     persist(L.level);
@@ -1156,10 +1165,12 @@ function setPause(v){
 $('pz').onclick=()=>setPause(!paused);
 $('resume').onclick=()=>setPause(false);
 $('restart').onclick=()=>{setPause(false);startLevel(L.level)};
-{const el=$('newrun');el.onclick=()=>{if(SAVE&&SAVE.level>1&&!el.dataset.arm){el.dataset.arm=el.textContent;el.textContent='Tap again: lose this save';setTimeout(()=>{if(el.dataset.arm){el.textContent=el.dataset.arm;delete el.dataset.arm}},4000);return}if(el.dataset.arm){el.textContent=el.dataset.arm;delete el.dataset.arm}setPause(false);newRun(false)}}
+{const el=$('newrun');el.onclick=()=>{const SV=RUN&&RUN.hard?SAVEH:SAVEN;if(SV&&SV.level>1&&!el.dataset.arm){el.dataset.arm=el.textContent;el.textContent='Tap again: lose this save';setTimeout(()=>{if(el.dataset.arm){el.textContent=el.dataset.arm;delete el.dataset.arm}},4000);return}if(el.dataset.arm){el.textContent=el.dataset.arm;delete el.dataset.arm}setPause(false);newRun(!!(RUN&&RUN.hard))}}
 addEventListener('keydown',e=>{if(e.key==='p'||e.key==='P'||e.key==='Escape')setPause(!paused)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.phase!=='over')setPause(true)});
-let SAVE=null;try{SAVE=JSON.parse(localStorage.getItem('gr-save')||'null')}catch(e){}
+let SAVE=null,SAVEN=null,SAVEH=null;try{SAVEN=JSON.parse(localStorage.getItem('gr-save')||'null');SAVEH=JSON.parse(localStorage.getItem('gr-hsave')||'null')}catch(e){}
+if(SAVEN&&SAVEN.run&&SAVEN.run.hard){if(!SAVEH||(SAVEH.at||0)<(SAVEN.at||0))SAVEH=SAVEN;SAVEN=null;try{localStorage.setItem('gr-hsave',JSON.stringify(SAVEH));localStorage.removeItem('gr-save')}catch(e){}}
+SAVE=SAVEN;
 showBest();
 const META0={gems:0,vet:0,head:0,unit:0,quick:0,life:0,at:0};
 let META=Object.assign({},META0);try{Object.assign(META,JSON.parse(localStorage.getItem('gr-meta')||'{}'))}catch(e){}
@@ -1169,11 +1180,12 @@ const SHOP=[
   {k:'quick',name:'Quick recharge',desc:'All hero powers recharge 15% faster',max:1,cost:()=>30},
   {k:'head',name:'Head start',desc:'Begin every new run with a random permanent upgrade',max:3,cost:r=>20+r*20},
   {k:'life',name:'Second wind',desc:'+1 life in hardcore runs',max:2,cost:r=>50+r*50}];
+if(SAVEH&&SAVEH.level)META.hbest=Math.max(META.hbest||0,SAVEH.level);setTimeout(showBest);
 function saveMeta(){META.at=Date.now();try{localStorage.setItem('gr-meta',JSON.stringify(META))}catch(e){}cloudPut('meta',Object.assign({},META))}
 function renderShop(){
   $('gemsN').textContent='Gems: '+META.gems;
   $('shopl').innerHTML=SHOP.map(it=>{const r=META[it.k]||0,mx=r>=it.max,c=it.cost(r);
-    return `<button class="choice" data-k="${it.k}" ${mx||META.gems<c?'disabled style="opacity:.5"':''}><b>${it.name} ${r}/${it.max}</b><span class="d">${it.desc}</span><small>${mx?'Maxed':'Cost: '+c+' gems'}</small></button>`}).join('');
+    return `<button class="choice" data-k="${it.k}" ${mx||META.gems<c?'disabled style="opacity:.5"':''}><b>${it.name}</b><span class="d">${it.desc}</span><span class="ft"><small>${mx?'Maxed':META.gems<c?c+' gems · need '+(c-META.gems)+' more':'Cost: '+c+' gems'}</small><i class="rk">${r}/${it.max}</i></span></button>`}).join('');
 }
 $('shopl').onclick=e=>{const b=e.target.closest('.choice');if(!b||b.disabled)return;const it=SHOP.find(x=>x.k===b.dataset.k),r=META[it.k]||0,c=it.cost(r);
   if(r>=it.max||META.gems<c)return;META.gems-=c;META[it.k]=r+1;saveMeta();renderShop();refreshStart()};
@@ -1187,8 +1199,8 @@ function newRun(hard){
   startLevel(1);
 }
 // starting a new run replaces your only save, so ask for a second tap first
-function guardNew(id,hard){const el=$(id);el.onclick=()=>{
-  if(SAVE&&SAVE.level>1&&!el.dataset.arm){el.dataset.arm=el.textContent;el.textContent=`Tap again: replaces your level ${SAVE.level} save`;el.classList.add('warn');
+function guardNew(id,hard){const el=$(id);el.onclick=()=>{const SV=hard?SAVEH:SAVEN;
+  if(SV&&SV.level>1&&!el.dataset.arm){el.dataset.arm=el.textContent;el.textContent=`Tap again: replaces your ${hard?'hardcore':'normal'} level ${SV.level} save`;el.classList.add('warn');
     setTimeout(()=>{if(el.dataset.arm){el.textContent=el.dataset.arm;delete el.dataset.arm;el.classList.remove('warn')}},4000);return}
   if(el.dataset.arm){el.textContent=el.dataset.arm;delete el.dataset.arm;el.classList.remove('warn')}
   newRun(hard)}}
@@ -1197,17 +1209,27 @@ guardNew('gohard',true);
 $('lvgo').onclick=()=>{const raw=$('lvpick').value.trim(),n=Math.round(+raw);
   if(!raw||!Number.isFinite(n)||n<1)return lvErr('Enter a level number from 1 to '+best+'.');
   if(n>best)return lvErr(`You haven't reached level ${n} yet. Your best is level ${best}.`);
-  if(SAVE&&SAVE.run&&SAVE.run.hard){$('lvmsg').textContent='Not available in a hardcore run.';return}
-  if(SAVE){const fx=fixSave(SAVE);perm=fx.perm;RUN=SAVE.run||{levels:[]};ADAPT=fx.adapt;MPH=fx.mph}else{perm=Object.assign({},PERM0);RUN={levels:[],hard:false,lives:0,gems:0};ADAPT=1;MPH=1}
+  if(SAVEN){const fx=fixSave(SAVEN);perm=fx.perm;RUN=SAVEN.run||{levels:[]};RUN.hard=false;ADAPT=fx.adapt;MPH=fx.mph}else{perm=Object.assign({},PERM0);RUN={levels:[],hard:false,lives:0,gems:0};ADAPT=1;MPH=1}
   startLevel(n)};
 function showBest(){ // best = the highest level you've actually played (older saves counted the next, unplayed level)
-  if(SAVE){const pl=Math.max(SAVE.level||1,...((SAVE.run&&SAVE.run.levels)||[]).map(l=>l.level||0));if(pl>best||best>pl+1)best=pl;else if(best===pl+1&&!(SAVE.run&&SAVE.run.levels||[]).some(l=>l.level===best))best=pl;try{localStorage.setItem('gr-best',best)}catch(e){}}$('bestS').textContent='Best level reached: '+best}
-function showStart(){endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();const c=$('cont');if(!SAVE||!SAVE.level)c.style.display='none';else showCont();$('start').classList.add('on')}
+  if(SAVEN){const pl=Math.max(SAVEN.level||1,...((SAVEN.run&&SAVEN.run.levels)||[]).map(l=>l.level||0));if(pl>best)best=pl;try{localStorage.setItem('gr-best',best)}catch(e){}}
+  let hb=0;try{hb=META.hbest||0}catch(e){} // may run before META loads
+  $('bestS').textContent='Best level reached: '+best+(hb?' · hardcore: '+hb:'')}
+// iPhone home-screen app: iOS can hand the page a viewport one status bar shorter than the screen,
+// which left a strip of page background at the bottom. Size the game to the real screen height there.
+function fitScreen(){const wr=document.getElementById('wrap');if(!wr)return;
+  const app=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
+  if(!app){wr.style.height='';wr.style.bottom='';return}
+  const port=innerHeight>=innerWidth,sh=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);
+  wr.style.bottom='auto';wr.style.height=Math.max(innerHeight,sh)+'px'}
+function showStart(){endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();showCont();$('start').classList.add('on')}
 function showCont(){
-  $('play').style.display=SAVE&&SAVE.level?'none':'';
-  if(!SAVE||!SAVE.level)return;const c=$('cont');c.style.display='';c.innerHTML='Continue<small>Level '+SAVE.level+'</small>';
-  if(SAVE.run&&SAVE.run.hard)c.textContent+=' ♥'+SAVE.run.lives;
-  c.onclick=()=>{const fx=fixSave(SAVE);perm=fx.perm;RUN=SAVE.run||{levels:[]};ADAPT=fx.adapt;MPH=fx.mph;startLevel(SAVE.level)};
+  const hasN=!!(SAVEN&&SAVEN.level),hasH=!!(SAVEH&&SAVEH.level);
+  $('play').style.display=hasN?'none':''; // no normal save yet: Play starts one
+  const go=sv=>()=>{SAVE=sv;const fx=fixSave(sv);perm=fx.perm;RUN=sv.run||{levels:[],hard:!!sv.hard,lives:sv.lives||0,gems:0};ADAPT=fx.adapt;MPH=fx.mph;startLevel(sv.level)};
+  const c=$('cont');c.style.display=hasN?'':'none';if(hasN){c.innerHTML='Continue<small>Level '+SAVEN.level+'</small>';c.onclick=go(SAVEN)}
+  const h=$('conth');h.style.display=hasH?'':'none';if(hasH){h.innerHTML='Continue hardcore<small>Level '+SAVEH.level+' · ♥'+((SAVEH.run&&SAVEH.run.lives)||SAVEH.lives||0)+'</small>';h.onclick=go(SAVEH)}
+  $('gohard').style.display=hasH?'none':'';
 }
 showCont();
 // ---------- account save: kept on the player's Claude account, private to them, survives the app clearing storage
@@ -1227,17 +1249,13 @@ function cloudSave(o){cloudPut('save',o)}
     if(!db||!user)return;
     const id=await user.id();if(!id)return;
     const col=db.collection('data/users/'+id),to=p=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),10000))]);
-    const [snap,ms]=await Promise.all([to(col.doc('save').get()),to(col.doc('meta').get())]);
+    const [snap,ms,hsnap]=await Promise.all([to(col.doc('save').get()),to(col.doc('meta').get()),to(col.doc('hsave').get())]);
     CREF=k=>col.doc(k);
-    if(snap&&snap.exists){
-      const d=snap.data()||{};
-      if((d.at||0)>((SAVE&&SAVE.at)||0)){
-        if(d.level){const old=(SAVE&&SAVE.level===d.level&&SAVE.run)||{levels:[]};
-          SAVE={level:d.level,perm:d.perm||{},diff:d.diff||1,bal:d.bal||0,mph:d.mph,at:d.at||0,run:Object.assign(old,{hard:!!d.hard,lives:d.lives||0})};}
-        else SAVE=null;
-        if(!S){if(SAVE)showCont();else $('cont').style.display='none'}
-      }
-    }
+    const take=(sn,hardSlot)=>{if(!sn||!sn.exists)return;const d=sn.data()||{};if(!!d.hard!==hardSlot&&d.level)return; // an old hardcore save in the normal slot is ignored
+      const cur=hardSlot?SAVEH:SAVEN;if((d.at||0)<=((cur&&cur.at)||0))return;
+      let v=null;if(d.level){const old=(cur&&cur.level===d.level&&cur.run)||{levels:[]};v={level:d.level,perm:d.perm||{},diff:d.diff||1,adapt:d.adapt,bal:d.bal||0,mph:d.mph,at:d.at||0,run:Object.assign(old,{hard:hardSlot,lives:d.lives||0})}}
+      if(hardSlot)SAVEH=v;else SAVEN=v;try{localStorage.setItem(hardSlot?'gr-hsave':'gr-save',JSON.stringify(v))}catch(e){}};
+    take(snap,false);take(hsnap,true);if(!S){showBest();showCont()}
     if(ms&&ms.exists){const d=ms.data()||{};if((d.at||0)>(META.at||0)){META=Object.assign({},META0,d);try{localStorage.setItem('gr-meta',JSON.stringify(META))}catch(e){}refreshStart()}}
     for(const k in CQ)if(CQ[k].pending){const o=CQ[k].pending;CQ[k].pending=null;cloudPut(k,o)}
   }catch(e){}
@@ -1246,18 +1264,18 @@ function cloudSave(o){cloudPut('save',o)}
 const encode=o=>'GR1-'+btoa(JSON.stringify(o)).replace(/=+$/,'');
 function decode(c){c=(c||'').trim().replace(/^GR1-/,'');while(c.length%4)c+='=';const o=JSON.parse(atob(c));if(!o||!o.level)throw 0;return o}
 $('scode').onclick=async()=>{
-  const code=encode({level:L.level,perm,bal:5,mph:MPH,diff:+DIFF.toFixed(3),hard:!!(RUN&&RUN.hard),lives:(RUN&&RUN.lives)||0}),b=$('sbox');b.value=code;
+  const code=encode({level:L.level,perm,bal:6,adapt:+ADAPT.toFixed(3),mph:MPH,diff:+DIFF.toFixed(3),hard:!!(RUN&&RUN.hard),lives:(RUN&&RUN.lives)||0}),b=$('sbox');b.value=code;
   try{await navigator.clipboard.writeText(code);$('smsg').textContent='Save code copied. Keep it somewhere safe.';b.style.display='none'}
   catch(e){b.style.display='block';b.focus();b.select();$('smsg').textContent='Select and copy this code.'}
 };
 $('rcode').onclick=()=>{$('rbox').style.display='';$('rin').focus()};
 $('rgo').onclick=()=>{
-  try{const o=decode($('rin').value),fx=fixSave(o);perm=fx.perm;ADAPT=fx.adapt;MPH=fx.mph;RUN={levels:[],hard:!!o.hard,lives:o.lives||0,gems:0};startLevel(Math.max(1,Math.min(200,o.level|0)))}
+  try{const o=decode($('rin').value),fx=fixSave(o),lv=Math.max(1,Math.min(400,o.level|0));perm=fx.perm;ADAPT=fx.adapt;MPH=fx.mph;RUN={levels:[],hard:!!o.hard,lives:o.lives||0,gems:0};if(!o.hard&&lv>best){best=lv;try{localStorage.setItem('gr-best',best)}catch(e){}}startLevel(lv)}
   catch(e){$('rmsg').textContent="That code didn't work. Check it was copied in full."}
 };
 guardNew('go',false);
 $('play').onclick=()=>newRun(false);
-$('morebtn').onclick=()=>{$('more').classList.toggle('on');$('lvpick').max=best;$('lvpick').value=Math.min(best,SAVE&&SAVE.level||best);lvInfo()};
+$('morebtn').onclick=()=>{$('more').classList.toggle('on');$('lvpick').max=best;$('lvpick').value=Math.min(best,SAVEN&&SAVEN.level||best);lvInfo()};
 function starTot(){const m=META.stars||{};let t=0;for(const k in m)if(+k<=best)t+=m[k];return t}
 function lvErr(m){$('lvmsg').textContent=m;$('lvmsg').classList.add('err');$('lvpick').classList.add('bad')}
 function lvInfo(){$('lvmsg').classList.remove('err');$('lvpick').classList.remove('bad');const rv=Math.round(+$('lvpick').value);if(rv>best)return lvErr(`You haven't reached level ${rv} yet. Your best is level ${best}.`);const v=Math.max(1,Math.min(best,rv||1)),sv=(META.stars||{})[v]||0;$('lvmsg').textContent=`Any level from 1 to ${best}. Level ${v}: ${sv?'★'.repeat(sv)+'☆'.repeat(3-sv):'no stars yet'}. Stars: ${starTot()} of ${best*3}.`}
@@ -1598,7 +1616,7 @@ function make3d(){
   scene.add(new T.HemisphereLight(0xdcefff,0x3f6b34,.6));
   const sun=new T.DirectionalLight(0xfff0d4,.78);sun.castShadow=false;sun.shadow.mapSize.set(1024,1024);
   Object.assign(sun.shadow.camera,{left:-16,right:16,top:22,bottom:-22,near:1,far:90});scene.add(sun,sun.target);
-  function rsize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?66:55;cam.updateProjectionMatrix()}
+  function rsize(){fitScreen();const wr=document.getElementById('wrap'),w=wr.clientWidth||innerWidth,h=wr.clientHeight||innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?66:55;cam.updateProjectionMatrix()}
   addEventListener('resize',rsize);rsize();
   const lam=c=>new T.MeshLambertMaterial({color:c});
   const ground=new T.Mesh(new T.PlaneGeometry(700,3000),lam(0x4f9a3f));ground.rotation.x=-Math.PI/2;ground.position.z=-1200;ground.receiveShadow=true;scene.add(ground);
@@ -1923,7 +1941,7 @@ function make3d(){
       if(boss){bossLab=[p.x,p.y,p.s,it]} // drawn after everything else so nothing covers it
       else if(dz<55&&!['gob','wolf','slime','wisp','spider'].includes(it.kind)){hpBar(p.x,p.y,Math.max(20,46*p.s),it.hp/it.max);if(false){g.font=`${Math.max(10,16*p.s)}px Bungee, sans-serif`;g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#fff';g.fillText(String(Math.ceil(it.hp)),p.x,p.y-4)}}
     }
-    if(bossLab){const [bx,by,bs,it]=bossLab;hpBar(bx,by,Math.max(70,140*bs),it.hp/it.max);bubble(bx,by-6,STAG(it)?'Weak spot! ×2.5':BOSSNAME[it.kind==='boss'?'warlord':it.kind]+' '+Math.ceil(it.hp),STAG(it)?'#f2b705':'#8b1e1e',STAG(it)?'#1d1a17':'#fff',Math.max(12,22*bs))}
+    if(bossLab){const [bx,by,bs,it]=bossLab;hpBar(bx,by,Math.max(70,140*bs),it.hp/it.max);bubble(bx,by-6,STAG(it)?'Weak spot! ×2.5':BOSSNAME[it.kind==='boss'?'warlord':it.kind],STAG(it)?'#f2b705':'#8b1e1e',STAG(it)?'#1d1a17':'#fff',Math.max(12,22*bs))}
     if(S.bolts){ // Thunder: jagged bolts from the sky to each target, re-forked every few frames so they crackle
       const fl=Math.floor(performance.now()/55);g.save();g.lineCap='round';g.lineJoin='round';
       for(const bo of S.bolts){const q=pj(bo.x,bo.z,bo.y||.6);if(!q.on)continue;const a=Math.min(1,bo.t*3);
