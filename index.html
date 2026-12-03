@@ -1243,7 +1243,7 @@ function showBest(){ // best = the highest level you've actually played (older s
   $('bestS').textContent=hb?`Best level: ${best} normal · ${hb} hardcore`:'Best level: '+best}
 // iPhone home-screen app: iOS can hand the page a viewport one status bar shorter than the screen,
 // which left a strip of page background at the bottom. Size the game to the real screen height there.
-const BUILD='Dec 3 19:58'; // the phone app build stamps its build time here, so run reports show which version was played
+const BUILD='Dec 3 19:59'; // the phone app build stamps its build time here, so run reports show which version was played
 function fitScreen(){if(navigator.standalone===true)document.documentElement.classList.add('ios-app')} // iOS home-screen app only
 function showStart(){$('buildS').textContent='Version '+BUILD;endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();showCont();$('start').classList.add('on')}
 function showCont(){
@@ -1293,7 +1293,7 @@ $('scode').onclick=async()=>{
 };
 $('rcode').onclick=()=>{$('rbox').style.display='';$('rin').focus()};
 $('rgo').onclick=()=>{
-  try{const o=decode($('rin').value),fx=fixSave(o),lv=Math.max(1,Math.min(400,o.level|0));perm=fx.perm;ADAPT=fx.adapt;MPH=fx.mph;RUN={levels:[],hard:!!o.hard,lives:o.lives||0,gems:0};if(!o.hard&&lv>best){best=lv;try{localStorage.setItem('gr-best',best)}catch(e){}}startLevel(lv)}
+  try{const o=decode($('rin').value),fx=fixSave(o),lv=Math.max(1,Math.min(400,o.level|0));perm=fx.perm;ADAPT=fx.adapt;MPH=fx.mph;RUN={levels:[],hard:!!o.hard,lives:o.lives||0,lifeAt:META.life||0,gems:o.rgems||0};if(!o.hard&&lv>best){best=lv;try{localStorage.setItem('gr-best',best)}catch(e){}}startLevel(lv)}
   catch(e){$('rmsg').textContent="That code didn't work. Check it was copied in full."}
 };
 guardNew('go',false);
