@@ -248,6 +248,7 @@ body:has(.ov.on) .coach{display:none}
       <p class="small" id="hmsg"></p>
     </div>
     <p class="small light" id="bestS"></p>
+    <p class="small light" id="buildS" style="opacity:.55;margin-top:-4px;font-size:12px"></p>
   </div></div>
 
   <div class="ov" id="pause"><div class="card">
@@ -427,7 +428,7 @@ function report(){
   if(!RUN)return 'No run yet.';
   const top=Math.max(...RUN.levels.map(l=>l.level+(l.result==='won'?1:0)));
   const ups=Object.keys(perm).filter(k=>PERM[k]&&perm[k]).map(k=>PERM[k].name+(perm[k]>1?' x'+perm[k]:'')).concat((perm.mast||[]).map(k=>MAST[k].name)).join(', ')||'none';
-  const lines=['Triumph Road run report'+(RUN.hard?` (hardcore, ${RUN.lives} lives left, ${RUN.gems||0} gems this run)`:''),`Reached level ${top} · attempts ${RUN.levels.length} · upgrades: ${ups}`,''];
+  const lines=['Triumph Road run report · build '+BUILD+(RUN.hard?` (hardcore, ${RUN.lives} lives left, ${RUN.gems||0} gems this run)`:''),`Reached level ${top} · attempts ${RUN.levels.length} · upgrades: ${ups}`,''];
   RUN.levels.filter(l=>!(l.result==='quit'&&!l.gates.length)).slice(-15).forEach(l=>{
     const dur=Math.round(l.time||0), loss=Object.entries(l.loss).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(', ')||'none';
     const kills=Object.entries(l.kills).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(', ')||'none';
@@ -1228,8 +1229,9 @@ function showBest(){ // best = the highest level you've actually played (older s
   $('bestS').textContent='Best level reached: '+best+(hb?' · hardcore: '+hb:'')}
 // iPhone home-screen app: iOS can hand the page a viewport one status bar shorter than the screen,
 // which left a strip of page background at the bottom. Size the game to the real screen height there.
+const BUILD='Dec 3 19:13'; // the phone app build stamps its build time here, so run reports show which version was played
 function fitScreen(){if(navigator.standalone===true)document.documentElement.classList.add('ios-app')} // iOS home-screen app only
-function showStart(){endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();showCont();$('start').classList.add('on')}
+function showStart(){$('buildS').textContent='Version '+BUILD;endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();showCont();$('start').classList.add('on')}
 function showCont(){
   const hasN=!!(SAVEN&&SAVEN.level),hasH=!!(SAVEH&&SAVEH.level);
   $('play').style.display=hasN?'none':''; // no normal save yet: Play starts one
@@ -1238,7 +1240,7 @@ function showCont(){
   const h=$('conth');h.style.display=hasH?'':'none';if(hasH){h.innerHTML='Continue hardcore<small>Level '+SAVEH.level+' · ♥'+((SAVEH.run&&SAVEH.run.lives)||SAVEH.lives||0)+'</small>';h.onclick=go(SAVEH)}
   $('gohard').style.display=hasH?'none':'';
 }
-showCont();
+showCont();$('buildS').textContent='Version '+BUILD;
 // ---------- account save: kept on the player's Claude account, private to them, survives the app clearing storage
 let CREF=null;const CQ={};
 function cloudPut(key,o){
