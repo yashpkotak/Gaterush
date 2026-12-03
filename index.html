@@ -159,6 +159,7 @@ body:has(.ov.on) .coach{display:none}
 .btn.ghost{background:#fff;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);font-size:15px;min-height:48px;margin-left:0}
 #rep{display:none;width:100%;height:150px;margin-top:10px;font:12px/1.35 ui-monospace,Menlo,monospace;border:2px solid var(--ink);border-radius:10px;padding:8px}
 #copied{font-size:13px;font-weight:800;min-height:1.2em;margin:6px 0 0}
+.choice.skip .nr{display:block;font:800 13px Nunito,sans-serif;opacity:.7;margin-top:2px;letter-spacing:0;text-transform:none}
 /* start screen polish: full-width buttons sit square in their panel, one-line Continue, aligned level row */
 .more .btn,.more .btn.ghost{margin:0;width:100%}
 .more{display:none;flex-direction:column;gap:10px;padding:12px}.more.on{display:flex}
@@ -1071,7 +1072,7 @@ function win(){
   const card=k=>MAST[k]?`<button class="choice${MAST[k].elite?' elite':''}" data-k="${k}"><span class="chip ${MAST[k].elite?'e':'m'}">${MAST[k].elite?'Elite mastery':'Mastery'}${full?' · swap':''}</span><b>${MAST[k].name}</b><span class="d">${MAST[k].desc}</span></button>`
     :`<button class="choice" data-k="${k}"><span class="chip p">${perm[k]?(perm[k]>=PMAX0[k]?'Veteran rank ':'Upgrade · rank ')+(perm[k]+1)+' of '+PMAX[k]:'New power'}</span><b>${PERM[k].name}</b><span class="d">${PERM[k].desc}</span></button>`;
   const hint=opts.some(k=>MAST[k])?(full?`Mastery slots full (${MSL()}): you'll swap one out.`:`Mastery slots: ${own.length} of ${MSL()} used.`):'';
-  $('ch').innerHTML=(opts.length?`<p class="esub">Pick a reward to start level ${nl}.${hint?' '+hint:''}</p>`+opts.map(card).join(''):'')+`<button class="choice skip" data-k=""><b>Skip ▶ level ${nl}</b></button>`;
+  $('ch').innerHTML=(opts.length?`<p class="esub">Pick a reward to start level ${nl}.${hint?' '+hint:''}</p>`+opts.map(card).join(''):'')+`<button class="choice skip" data-k=""><b>${opts.length?`Start level ${nl}<small class="nr">without a reward</small>`:`Start level ${nl}`}</b></button>`;
   $('ch').onclick=e=>{const b=e.target.closest('.choice');if(!b)return;const k=b.dataset.k;
     if(k&&MAST[k]){
       if(own.length<MSL()){perm.mast=own.concat(k);S.log.upgrade=MAST[k].name;return startLevel(nl)}
@@ -1241,7 +1242,7 @@ function showBest(){ // best = the highest level you've actually played (older s
   $('bestS').textContent='Best level reached: '+best+(hb?' · hardcore: '+hb:'')}
 // iPhone home-screen app: iOS can hand the page a viewport one status bar shorter than the screen,
 // which left a strip of page background at the bottom. Size the game to the real screen height there.
-const BUILD='Dec 3 19:20'; // the phone app build stamps its build time here, so run reports show which version was played
+const BUILD='Dec 3 19:24'; // the phone app build stamps its build time here, so run reports show which version was played
 function fitScreen(){if(navigator.standalone===true)document.documentElement.classList.add('ios-app')} // iOS home-screen app only
 function showStart(){$('buildS').textContent='Version '+BUILD;endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();showCont();$('start').classList.add('on')}
 function showCont(){
