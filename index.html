@@ -337,7 +337,7 @@ function fixSave(o){const mph=(o.bal||0)<4?0:(o.mph!=null?o.mph:1);const p=Objec
     if(ex>0){p.pierce=Math.min(2,p.pierce+Math.ceil(ex/8));p.ricochet=Math.min(2,p.ricochet+Math.ceil(ex/14))}
   }
   d=Math.min(4,Math.max(.7,d));if(p.mast)p.mast=p.mast.filter(k=>MAST[k]); // drop retired masteries (Gate volley)
-  const adapt=(o.bal||0)>=6&&o.adapt?Math.min(1.5,Math.max(.75,o.adapt)):1; // older saves start neutral, so the new per-level rise applies straight away
+  const adapt=(o.bal||0)>=6&&o.adapt?Math.min(2.5,Math.max(.75,o.adapt)):1; // older saves start neutral, so the new per-level rise applies straight away
   return {perm:p,diff:d,mph,adapt}}
 
 // ---------- worlds change every 3 levels
@@ -1057,7 +1057,7 @@ function updFx(dt){
 function win(){
   { // read how comfortably you won and adjust the next level
     const keep=S.n/Math.max(1,S.log.peak), was=DIFF;
-    ADAPT=Math.min(1.5,Math.max(.75,ADAPT*(keep>.85?1.1:keep>.7?1.05:keep>.5?1.01:1))); // applied on top of the next level's higher base
+    ADAPT=Math.min(2.5,Math.max(.75,ADAPT*(keep>.85?1.1:keep>.7?1.05:keep>.5?1.01:1))); // applied on top of the next level's higher base
     S.log.nextDiff=Math.min(5.5,BASE(L.level+1)*ADAPT);
   }
   MPH=Math.min(1,MPH+.2);S.phase='over';S.log.result='won';S.log.endN=S.n;S.log.time=S.t;const nl=L.level+1;
@@ -1241,7 +1241,7 @@ function showBest(){ // best = the highest level you've actually played (older s
   $('bestS').textContent='Best level reached: '+best+(hb?' · hardcore: '+hb:'')}
 // iPhone home-screen app: iOS can hand the page a viewport one status bar shorter than the screen,
 // which left a strip of page background at the bottom. Size the game to the real screen height there.
-const BUILD='Dec 3 19:19'; // the phone app build stamps its build time here, so run reports show which version was played
+const BUILD='Dec 3 19:20'; // the phone app build stamps its build time here, so run reports show which version was played
 function fitScreen(){if(navigator.standalone===true)document.documentElement.classList.add('ios-app')} // iOS home-screen app only
 function showStart(){$('buildS').textContent='Version '+BUILD;endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();showCont();$('start').classList.add('on')}
 function showCont(){
