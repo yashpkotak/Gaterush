@@ -694,7 +694,14 @@ function thunder(){
     const x=f.t==='wall'?(f.side?.5:-.5):f.x;
     if(S.bolts.length<16)S.bolts.push({x,z:f.z,y:f.wall?6:.6,t:.55,sd:Math.random()*1e4});
     if(f.t==='wall'){f.hp-=dmg*.6;if(f.hp<=0){f.done=true;pop('Wall smashed!','#c9971a');kills++}continue}
-    hitFoe({dmg:f===S.boss?dmg*.15:dmg,meteor:true,big:true,src:'thunder',hits:new Set()},f);if(f.done)kills++;else f.stun=1;
+    if(f===S.boss){ // bosses take a fifth of Thunder (2.5x on the weak spot); say what it did, since the label shows no number
+      const nm=BOSSNAME[f.kind==='boss'?'warlord':f.kind];
+      if(f.inv){pop(nm+' not out yet','#ffd23a');continue}
+      const h0=f.hp;hitFoe({dmg:dmg*.2,meteor:true,big:true,src:'thunder',hits:new Set()},f);
+      const pc=Math.max(1,Math.round(100*(h0-Math.max(0,f.hp))/f.max));pop(`⚡ ${nm} −${pc}%${STAG(f)?' · weak spot':''}`,'#ffd23a');
+      if(S.bolts.length<16)S.bolts.push({x:f.x,z:f.z,y:.6,t:.55,sd:Math.random()*1e4},{x:f.x+.15,z:f.z,y:.6,t:.55,sd:Math.random()*1e4});
+      if(f.done)kills++;continue}
+    hitFoe({dmg,meteor:true,big:true,src:'thunder',hits:new Set()},f);if(f.done)kills++;else f.stun=1;
   }
   if(S.mustered&&!S.gateBroken&&L.len+4-S.z<range){const gd=Math.min(Math.round(dmg*.5/L.arm*(HM('msiege')?1.5:1)),Math.round(S.gateMax*.25));S.gateHP=Math.max(0,S.gateHP-gd);S.bolts.push({x:0,z:L.len+4,t:.55,sd:7});pop('Gate −'+gd,'#d8461f')}
   if(!S.bolts.length)S.bolts.push({x:S.x+R(-.3,.3),z:S.z+R(12,30),t:.55,sd:3});
@@ -1234,7 +1241,7 @@ function showBest(){ // best = the highest level you've actually played (older s
   $('bestS').textContent='Best level reached: '+best+(hb?' · hardcore: '+hb:'')}
 // iPhone home-screen app: iOS can hand the page a viewport one status bar shorter than the screen,
 // which left a strip of page background at the bottom. Size the game to the real screen height there.
-const BUILD='Dec 3 19:15'; // the phone app build stamps its build time here, so run reports show which version was played
+const BUILD='Dec 3 19:19'; // the phone app build stamps its build time here, so run reports show which version was played
 function fitScreen(){if(navigator.standalone===true)document.documentElement.classList.add('ios-app')} // iOS home-screen app only
 function showStart(){$('buildS').textContent='Version '+BUILD;endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();showCont();$('start').classList.add('on')}
 function showCont(){
