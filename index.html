@@ -424,7 +424,7 @@ function spawn(items,kind,z,hp,n,level){
 const NAMES={spider:'spiders',nest:'spider nests',golem:'stone golems',troll:'trolls',wisp:'wisps',shaman:'shamans',tower:'archer towers',gob:'goblins',ogre:'ogres',wolf:'wolves',knight:'knights',slime:'slimes',archer:'goblin archers',boss:'Warlord',giant:'Stone Giant',dragon:'Dragon'};
 let RUN=null;
 function lost(src,k){if(k>0&&S&&S.log){S.log.loss[src]=(S.log.loss[src]||0)+k;if(src!=='gates')S.lsg=(S.lsg||0)+k}}
-function srcOf(f){return f.t==='boulder'?'boulders':f.t==='squad'?(f.charge?'final charge':f.castle?'shield squads':'red squads'):NAMES[f.kind]||f.kind}
+function srcOf(f){return f.charge?'last stand':f.t==='boulder'?'boulders':f.t==='squad'?(f.charge?'final charge':f.castle?'shield squads':'red squads'):NAMES[f.kind]||f.kind}
 function report(){
   if(!RUN)return 'No run yet.';
   const top=Math.max(...RUN.levels.map(l=>l.level+(l.result==='won'?1:0)));
@@ -566,9 +566,9 @@ function build(level){
         if(f.kind==='nest')f.gh=Math.max(1,Math.min(f.gh,cap*.25))}} // spiders are spawned later, so cap them here too
     // boss: about (8+threat) seconds of a typical army's arrows; dodging opens weak-spot windows that cut that sharply.
     // Each boss attack that lands costs a fixed number of soldiers, so three or four careless hits can still lose the level.
-    var nExp=Math.max(n,12+perm.recruit*10+(NL-1)*4);var bossHP=edps(nExp)*(8+DIFF)*1.2,bossK=Math.max(5,Math.round(nExp*(.2+.025*DIFF))),guardHP=Math.max(4,edps(nExp)*.45);
+    var nExp=Math.max(n,12+perm.recruit*10+(NL-1)*4);var bossHP=edps(nExp)*(8+DIFF)*1.2,bossK=Math.max(5,Math.round(nExp*(.2+.025*DIFF))),guardHP=Math.max(4,edps(nExp)*.45),lastHP=Math.max(20,Math.min(edps(nExp)*(1.6+.2*DIFF),nExp*Math.min(.8,.35+.05*DIFF))),lastKn=Math.max(6,edps(nExp)*.4);
   }
-  return {nExp,bossHP,bossK,guardHP,arm:Math.sqrt(M),items,len:z+24,def,gate,level,shape,ch:CHS.list,fresh:CHS.fresh,ice:has('ice'),ctow:has('ctower'),slam:has('slam'),night:has('night'),cata:has('catapult'),worm:has('worm'),moon:has('moon')};
+  return {nExp,bossHP,bossK,guardHP,lastHP,lastKn,arm:Math.sqrt(M),items,len:z+24,def,gate,level,shape,ch:CHS.list,fresh:CHS.fresh,ice:has('ice'),ctow:has('ctower'),slam:has('slam'),night:has('night'),cata:has('catapult'),worm:has('worm'),moon:has('moon')};
 }
 
 let scT=0;
@@ -657,7 +657,7 @@ function useAb(k){if(coach&&coach.k==='p_'+k)endCoach();
   S.ab[k]=AB[k].cd();S.log.ab[k]++;
   if(k==='meteor'){
     // RECRUIT: the nearest enemy group ahead switches sides. Bosses can't be swayed.
-    const ok=f=>!f.done&&(f.t==='squad'||(f.t==='mon'&&!['boss','giant','dragon','tower','nest','golem'].includes(f.kind)));
+    const ok=f=>!f.done&&!f.big&&(f.t==='squad'||(f.t==='mon'&&!['boss','giant','dragon','tower','nest','golem'].includes(f.kind)));
     // aim at the biggest pack in range (ties go to the nearest), not just the closest straggler
     let tgt=null,best=-1;const inR=L.items.filter(f=>ok(f)&&f.z-S.z>-.5&&f.z-S.z<50);
     for(const f of inR){const c=inR.filter(o=>Math.abs(o.z-f.z)<5).reduce((a,o)=>a+(o.t==='squad'?Math.min(8,o.hp/10):1),0)-(f.z-S.z)*.01;if(c>best){best=c;tgt=f}}
@@ -825,14 +825,18 @@ function update(dt){
       L.items.push({t:'squad',castle:true,shield:true,z:castleZ+3,x:R(-.5,.5),hp:wv,max:wv,spd:2.2+NL*.12,done:false});
     }}
     if(S.gateHP<=0&&!S.gateBroken&&S.mustered){
-      S.gateBroken=true;S.log.gateT=Math.round(S.t);pop('Gate broken! The garrison charges!','#1d1a17');S.shake=.5;
+      S.gateBroken=true;S.log.gateT=Math.round(S.t);pop('Gate broken!','#1d1a17');S.shake=.5;
       for(let i=0;i<30;i++)boom(R(-.3,.3),castleZ-S.z+4,'#6b5a44',1);
       S.def+=S.sally;S.sally=0;
       for(const f of L.items)if(f.wall&&!f.done){f.done=true;S.def+=2} // wall archers climb down to join the last stand
-      if(S.def>0){const nw=5;for(let j=0;j<nw;j++){const h=Math.max(1,Math.round(S.def*.28/nw));L.items.push({t:'squad',castle:true,charge:true,shield:true,z:castleZ+3+j*7,x:R(-.35,.35),hp:h,max:h,spd:3.6,done:false})}} // the garrison pours out in waves you can shoot down
+      // LAST STAND: the whole garrison charges as one block across the road, led by armoured knights.
+      // It can't be sidestepped, but everything you shoot off it (or Dome) cuts the blow; fire arrows and Thunder break the knights
+      {const h=Math.round(L.lastHP);L.items.push({t:'squad',castle:true,charge:true,big:true,z:castleZ+4.5,x:0,hp:h,max:h,spd:2.4,done:false});
+       const kh=L.lastKn;for(const x of [-.62,-.21,.21,.62])L.items.push(mon('knight',castleZ+2.5,x,kh,.1,2.4,{castle:true,charge:true,iron:true,lf:L.bossK*.3/(kh*.65)}));
+       pop('Last stand! Shoot them down or Dome','#8b1e1e')}
       S.def=0;
     }
-    if(!S.boss&&S.gateBroken){
+    if(!S.boss&&S.gateBroken&&!L.items.some(x=>x.charge&&!x.done)){ // the boss comes out once the last stand is broken
       const bt=S.bossType;
       if(bt==='warlord')S.boss=mon('boss',castleZ+7,0,L.bossHP,.3,1.3+NL*.08,{castle:true,lf:1/Math.sqrt(M),inv:true,outZ:castleZ-2});
       if(bt==='giant')S.boss=mon('giant',castleZ+7,0,L.bossHP*.8,.36,.9,{castle:true,throwT:1.5,lf:1/Math.sqrt(M),inv:true,outZ:castleZ-2});
@@ -988,16 +992,16 @@ function update(dt){
       if(S.n<=0)return lose('Bombers blew up your army.');continue}
     const zr=f.z-S.z;
     if(zr<.8){
-      const w=f.t==='squad'?.05+.03*Math.sqrt(Math.min(f.hp,160)):f.w;
+      const w=f.big?2:f.t==='squad'?.05+.03*Math.sqrt(Math.min(f.hp,160)):f.w;
       if(Math.abs(f.x-S.x)<w+crowdR(S.n)*(f.slide?.75:.8)){
         f.done=true;
 
         const eh=f.t==='mon'?f.hp*(f.lf||1):f.hp;
         let loss=f.horde?Math.ceil(eh*.8*meleeMult(f)):f.t==='boulder'?Math.max(3,Math.ceil((f.gb?L.bossK:f.gs?L.bossK*.5:S.n*.2)*(HM('mboulder')?.5:1))):Math.ceil((f.t==='squad'?f.hp:eh*(LOSS[f.kind]||1))*meleeMult(f));
         if(f.kind==='boss'||f.kind==='giant')loss=Math.ceil(L.bossK*2.5*Math.max(.15,f.hp/f.max)); // a wounded boss hits softer // a boss that reaches you is a crushing blow
-        loss=dome(Math.max(f.t==='boulder'?0:2,Math.ceil(loss*(f.t==='boulder'||f.kind==='boss'||f.kind==='giant'?1:HZ())*(1-.3*Math.min(1,perm.shield))*(HM('ephalanx')?.75:1))));
+        loss=dome(Math.max(f.t==='boulder'?0:2,Math.ceil(loss*(f.t==='boulder'||f.big||f.kind==='boss'||f.kind==='giant'?1:HZ())*(1-.3*Math.min(1,perm.shield))*(HM('ephalanx')?.75:1))));
         S.n-=loss;lost(srcOf(f),loss);pop('−'+loss,'#e0402e');boom(f.x,0,'#e0402e',16);S.shake=.3;
-        if(S.n<=0)return lose(f.charge?'The final charge from the castle broke your army.':f.t==='boulder'?'A rolling boulder flattened your army.':f.kind==='boss'?'The Warlord crushed your army.':f.kind==='giant'?'The Stone Giant crushed your army.':f.castle?'The castle garrison overran your army.':f.t==='squad'?'An enemy squad overran your army.':'Monsters overran your army.');
+        if(S.n<=0)return lose(f.charge?'The last stand from the castle broke your army.':f.t==='boulder'?'A rolling boulder flattened your army.':f.kind==='boss'?'The Warlord crushed your army.':f.kind==='giant'?'The Stone Giant crushed your army.':f.castle?'The castle garrison overran your army.':f.t==='squad'?'An enemy squad overran your army.':'Monsters overran your army.');
       } else if(zr<-2&&!f.castle){f.done=true;if(f.gb)stagger(S.boss)}
       else if(f.castle&&zr<-1)f.x+=(S.x-f.x)*Math.min(1,dt*3);
     }
@@ -1139,7 +1143,7 @@ const INTRO={gate:['🚪','Gates','Blue gates help, red gates hurt. Steer throug
   wisp:['👻','Wisps','Arrows only hit them up close. Dodge or use Dome'],geyser:['🌋','Lava geysers','They erupt in a rhythm. Pass between bursts'],
   iron:['🛡️','Ironclads','Armoured goblins. Your cannon and Recruit work best'],nest:['🕷️','Spider nest','Releases spiders when you get close. Steer toward it and shoot it first'],
   spider:['🕷️','Spiders','Fast swarmers from a nest'],golem:['🗿','Stone golem','It slams red zones. Steer clear'],slide:['🪨','Rockslide','A row of boulders. Find the gap'],
-  fork:['🔀','Road fork','The red side has danger and a bigger reward. Once you enter a side, you stay on it'],rock:['☄️','Catapult','The red zone shows where a rock lands. Move out'],charge:['👑','Boss charge','The boss dashes down the red lane. Move out to open its weak spot'],dive:['🐉','Dragon dive','The dragon swoops on the red zone. Move out to open its weak spot'],worm:['🪱','Sandworm','A red zone follows you, then stops. Step out before it strikes'],
+  fork:['🔀','Road fork','The red side has danger and a bigger reward. Once you enter a side, you stay on it'],rock:['☄️','Catapult','The red zone shows where a rock lands. Move out'],last:['🏰','Last stand','The garrison charges across the whole road. Shoot it down or Dome before it hits'],charge:['👑','Boss charge','The boss dashes down the red lane. Move out to open its weak spot'],dive:['🐉','Dragon dive','The dragon swoops on the red zone. Move out to open its weak spot'],worm:['🪱','Sandworm','A red zone follows you, then stops. Step out before it strikes'],
   slam:['💢','Boss slam','A red zone flashes, then gets hit. Move out'],ice:['🧊','Icy road','Your army slides a little'],
   night:['🌙','Night march','You can see only a short way ahead'],moon:['🩸','Blood moon','Monsters are faster and tougher tonight'],
   castle:['🏰','The castle','Shoot the archers on the walls and the gate. The garrison charges out when it breaks'],ctower:['🏯','Castle towers','Knock out both towers before the gate takes damage'],
@@ -1151,7 +1155,7 @@ function introKey(it){
   if(it.t==='fork')return 'fork';
   if(it.t==='gate')return it.ops.some(o=>o.k==='u')?'unit':it.ops.some(o=>o.k==='?')?'mystery':'gate';
   if(it.t==='mon'){if(it.bomb)return 'bomb';if(it.iron)return 'iron';if(it.flank)return 'flank';if(it.horde)return 'horde';if(it.kind==='tower')return it.castle?'ctower':'tower';return it.kind}
-  if(it.t==='squad')return it.castle?null:'squad';
+  if(it.t==='squad')return it.big?'last':it.castle?null:'squad';
   if(it.t==='boulder')return it.slide?'slide':'boulder';
   if(it.t==='crate'&&it.w==='torch')return 'torch';
   return ['crate','spikes','blade','bridge','wall','geyser'].includes(it.t)?it.t:null;
@@ -1260,7 +1264,7 @@ function showBest(){ // best = the highest level you've actually played (older s
   $('bestS').textContent=hb?`Best level: ${best} normal · ${hb} hardcore`:'Best level: '+best}
 // iPhone home-screen app: iOS can hand the page a viewport one status bar shorter than the screen,
 // which left a strip of page background at the bottom. Size the game to the real screen height there.
-const BUILD='Dec 4 21:27'; // the phone app build stamps its build time here, so run reports show which version was played
+const BUILD='Dec 4 21:41'; // the phone app build stamps its build time here, so run reports show which version was played
 function fitScreen(){if(navigator.standalone===true)document.documentElement.classList.add('ios-app')} // iOS home-screen app only
 function showStart(){$('buildS').textContent='Version '+BUILD;endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();showCont();$('start').classList.add('on')}
 function showCont(){
@@ -1923,6 +1927,7 @@ function make3d(){
         else if(k==='giant')add(giantF[fr(t*.9,0)],X,0,Z,1.15);
         else if(k==='dragon')add(dragF[fr(t*1.3,0)],X,4.2+Math.sin(t*2)*.4,Z,1.3);
         near.push(it)}
+      else if(it.t==='squad'&&it.big){const c=Math.max(4,Math.round(120*it.hp/it.max));for(let i=0;i<c;i++)add(drF[fr(t*1.5,i*.137)],X+((i%20)-9.5)*.48,0,Z+Math.floor(i/20)*.6,1,Math.PI);near.push(it)} // a wall of soldiers across the road that thins as you shoot it
       else if(it.t==='squad'){const c=Math.min(Math.ceil(it.hp),it.charge?80:35),F=it.charge?drF:it.shield?shrF:redF;crowd3(F,X,Z,c,Math.PI,t*1.5,.34);near.push(it)}
       else if(it.t==='boulder')add(boulderP,X,1.7,Z,1,0,null,-t*5);
       else if(it.t==='geyser'){const ph=(S.t+it.ph)%2.6;add(geyB,X,.15,Z,1);
