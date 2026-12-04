@@ -448,7 +448,7 @@ function report(){
   return lines.join('\n');
 }
 let M=1,Mo=1,DIFF=1,MPH=1,ADAPT=1; // DIFF = BASE(level) × ADAPT: every level is harder on paper; ADAPT quietly nudges it to how you play
-const BASE=l=>Math.min(5,1+.03*(l-1)); // MPH: phase-in (0→1) of upgrade-matched monster toughness for older saves
+const BASE=l=>l<=134?1+.03*(l-1):4.99+.01*(l-134); // +3% a level, then +1% a level past 134: never flat // MPH: phase-in (0→1) of upgrade-matched monster toughness for older saves
 function build(level){
   { // monsters toughen at ~60% of the rate your weapons multiply your damage, so upgrades still feel like a gain
     NL=Math.min(level,10);const lv=1+.03*Math.max(0,NL-4);
@@ -579,7 +579,8 @@ function persist(level){
   try{localStorage.setItem(hard?'gr-hsave':'gr-save',JSON.stringify(SAVE))}catch(e){}
   cloudPut(hard?'hsave':'save',{level,perm:Object.assign({},perm),diff:DIFF,adapt:ADAPT,bal:6,mph:MPH,at,hard,lives:(RUN&&RUN.lives)||0});
 }
-function startLevel(level){if(level>best&&!(RUN&&RUN.hard)){best=level;try{localStorage.setItem('gr-best',best)}catch(e){}}endCoach();coachCd=1.5;DIFF=window.__fd||Math.min(8,Math.max(.6,BASE(level)*ADAPT));
+const SOFT=d=>d<=8?d:8+(d-8)*.5; // past x8 threat keeps rising, at half speed, so every level is still harder than the last
+function startLevel(level){if(level>best&&!(RUN&&RUN.hard)){best=level;try{localStorage.setItem('gr-best',best)}catch(e){}}endCoach();coachCd=1.5;DIFF=window.__fd||SOFT(Math.max(.6,BASE(level)*ADAPT));
   L0=level;{ // same level number = same road, challenges and crates, so a retry is a true retry
     if(!META.seed){META.seed=1+Math.floor(Math.random()*1e9);saveMeta()}
     let t=(META.seed^Math.imul(level,2654435761))>>>0;const rnd=Math.random;
@@ -1081,7 +1082,7 @@ function win(){
   { // read how comfortably you won and adjust the next level
     const keep=S.n/Math.max(1,S.log.peak), was=DIFF;
     ADAPT=Math.min(2.5,Math.max(.75,ADAPT*(keep>.85?1.1:keep>.7?1.05:keep>.5?1.01:1))); // applied on top of the next level's higher base
-    S.log.nextDiff=Math.min(8,BASE(L.level+1)*ADAPT);
+    S.log.nextDiff=SOFT(BASE(L.level+1)*ADAPT);
   }
   MPH=Math.min(1,MPH+.2);S.phase='over';S.log.result='won';S.log.endN=S.n;S.log.time=S.t;const nl=L.level+1;
   const own=perm.mast||[];
@@ -1264,7 +1265,7 @@ function showBest(){ // best = the highest level you've actually played (older s
   $('bestS').textContent=hb?`Best level: ${best} normal · ${hb} hardcore`:'Best level: '+best}
 // iPhone home-screen app: iOS can hand the page a viewport one status bar shorter than the screen,
 // which left a strip of page background at the bottom. Size the game to the real screen height there.
-const BUILD='Dec 4 21:46'; // the phone app build stamps its build time here, so run reports show which version was played
+const BUILD='Dec 4 21:55'; // the phone app build stamps its build time here, so run reports show which version was played
 function fitScreen(){if(navigator.standalone===true)document.documentElement.classList.add('ios-app')} // iOS home-screen app only
 function showStart(){$('buildS').textContent='Version '+BUILD;endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();showCont();$('start').classList.add('on')}
 function showCont(){
