@@ -580,6 +580,8 @@ function persist(level){
   cloudPut(hard?'hsave':'save',{level,perm:Object.assign({},perm),diff:DIFF,adapt:ADAPT,bal:6,mph:MPH,at,hard,lives:(RUN&&RUN.lives)||0});
 }
 const SOFT=d=>d<=8?d:8+(d-8)*.5; // past x8 threat keeps rising, at half speed, so every level is still harder than the last
+// share of everything you had that's still standing: every loss counts (gates, monsters, hazards, castle), minus soldiers medics brought back
+function KEPT(){const lost=Object.values(S.log.loss||{}).reduce((a,b)=>a+b,0),net=Math.max(0,Math.round(lost-(S.log.healed||0)));return {k:S.n/Math.max(1,S.n+net),lost:net}}
 function startLevel(level){if(level>best&&!(RUN&&RUN.hard)){best=level;try{localStorage.setItem('gr-best',best)}catch(e){}}endCoach();coachCd=1.5;DIFF=window.__fd||SOFT(Math.max(.6,BASE(level)*ADAPT));
   L0=level;{ // same level number = same road, challenges and crates, so a retry is a true retry
     if(!META.seed){META.seed=1+Math.floor(Math.random()*1e9);saveMeta()}
@@ -1080,8 +1082,8 @@ function updFx(dt){
 // ---------- end screens
 function win(){
   { // read how comfortably you won and adjust the next level
-    const keep=S.n/Math.max(1,S.log.peak), was=DIFF;
-    ADAPT=Math.min(2.5,Math.max(.75,ADAPT*(keep>.85?1.1:keep>.7?1.05:keep>.5?1.01:1))); // applied on top of the next level's higher base
+    const keep=KEPT().k, was=DIFF;
+    ADAPT=Math.min(2.5,Math.max(.75,ADAPT*(keep>.75?1.1:keep>.6?1.05:keep>.45?1.01:1))); // climbs until you're keeping about half of everything you had // applied on top of the next level's higher base
     S.log.nextDiff=SOFT(BASE(L.level+1)*ADAPT);
   }
   MPH=Math.min(1,MPH+.2);S.phase='over';S.log.result='won';S.log.endN=S.n;S.log.time=S.t;const nl=L.level+1;
@@ -1106,10 +1108,10 @@ function win(){
       return}
     if(k){perm[k]++;S.log.upgrade=PERM[k].name}startLevel(nl)};
   let gemTxt='';if(RUN&&RUN.hard){const gm=1+Math.floor(NL/3);META.gems+=gm;RUN.gems=(RUN.gems||0)+gm;saveMeta();gemTxt=` +${gm} ${gm===1?'gem':'gems'} (${META.gems} total).`}
-  const keepP=S.n/Math.max(1,S.log.peak),st=keepP>=.7?3:keepP>=.4?2:1,stOld=(META.stars||{})[L.level]||0;S.log.stars=st;
+  const KP=KEPT(),keepP=KP.k,st=keepP>=.7?3:keepP>=.45?2:1,stOld=(META.stars||{})[L.level]||0;S.log.stars=st;
   if(st>stOld){META.stars=Object.assign({},META.stars||{},{[L.level]:st});saveMeta()}
   $('stars').innerHTML='★'.repeat(st)+'<i>'+'★'.repeat(3-st)+'</i>'+(st>stOld&&stOld?'<span class="nb">New best</span>':'');$('stars').classList.add('on');
-  showEnd('Castle captured!',`${S.n} of ${S.log.peak} soldiers survived (${Math.round(keepP*100)}%).${st<3?` Keep ${st===1?'40% for 2 stars, ':''}70% for 3 stars.`:''}${gemTxt}`,'');
+  showEnd('Castle captured!',`${S.n} survived, ${KP.lost} lost (${Math.round(keepP*100)}% kept).${st<3?` Keep ${st===1?'45% for 2 stars, ':''}70% for 3 stars.`:''}${gemTxt}`,'');
 }
 function lose(msg){$('stars').classList.remove('on');if(!S.mustered)ADAPT=Math.max(.75,ADAPT*.9);S.phase='over';S.n=Math.max(0,S.n);S.log.result=msg;S.log.endN=0;S.log.time=S.t;$('ch').innerHTML='';
   if(RUN&&RUN.hard){
@@ -1265,7 +1267,7 @@ function showBest(){ // best = the highest level you've actually played (older s
   $('bestS').textContent=hb?`Best level: ${best} normal · ${hb} hardcore`:'Best level: '+best}
 // iPhone home-screen app: iOS can hand the page a viewport one status bar shorter than the screen,
 // which left a strip of page background at the bottom. Size the game to the real screen height there.
-const BUILD='Dec 4 22:10'; // the phone app build stamps its build time here, so run reports show which version was played
+const BUILD='Dec 4 22:16'; // the phone app build stamps its build time here, so run reports show which version was played
 function fitScreen(){if(navigator.standalone===true)document.documentElement.classList.add('ios-app')} // iOS home-screen app only
 function showStart(){$('buildS').textContent='Version '+BUILD;endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();showCont();$('start').classList.add('on')}
 function showCont(){
