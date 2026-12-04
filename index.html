@@ -513,7 +513,7 @@ function build(level){
     if(i>0&&level>=5)pool.push('archer');
     if(i>0&&level>=6)pool.push('spikes');
     {const v=ops.map(o=>o.k==='?'?n:apply(o,n));LB=Math.random()<.55?(v[0]>=v[1]?-1:1):0;}
-    const threats=1+(Math.random()<Math.min(.75,NL*.07)?1:0)+(NL>=8&&Math.random()<.3?1:0)+(DIFF>1.5?1:0)+(DIFF>2.3?1:0)+(DIFF>3?1:0)+(DIFF>3.8?1:0);
+    const threats=1+(Math.random()<Math.min(.75,NL*.07)?1:0)+(NL>=8&&Math.random()<.3?1:0)+(DIFF>1.5?1:0)+(DIFF>2.3?1:0)+(DIFF>3?1:0)+(DIFF>3.8?1:0)+(DIFF>5.5?1:0)+(DIFF>7.5?1:0)+(DIFF>9.5?1:0); // high threat keeps adding packs
     SEG=i;
     if(guard>=0){const gx=guard?.5:-.5,k=4+Math.floor(NL/2);for(let j=0;j<k;j++)items.push(mon('gob',z+(5+j*.9)*GAP,gx+R(-.25,.25),hpBase*1.2,.09,1.5));items.push(mon('knight',z+(9+k*.9)*GAP,gx,hpBase*3,.14,1.5))}
     const calm=i<2||segCh;
@@ -566,7 +566,7 @@ function build(level){
         if(f.kind==='nest')f.gh=Math.max(1,Math.min(f.gh,cap*.25))}} // spiders are spawned later, so cap them here too
     // boss: about (8+threat) seconds of a typical army's arrows; dodging opens weak-spot windows that cut that sharply.
     // Each boss attack that lands costs a fixed number of soldiers, so three or four careless hits can still lose the level.
-    var nExp=Math.max(n,12+perm.recruit*10+(NL-1)*4);var bossHP=edps(nExp)*(8+DIFF)*1.2,bossK=Math.max(5,Math.round(nExp*(.2+.025*DIFF))),guardHP=Math.max(4,edps(nExp)*.45),lastHP=Math.max(20,Math.min(edps(nExp)*(1.6+.2*DIFF),nExp*Math.min(.8,.35+.05*DIFF))),lastKn=Math.max(6,edps(nExp)*.4);
+    var nExp=Math.max(n,12+perm.recruit*10+(NL-1)*4);var bossHP=edps(nExp)*(8+DIFF)*1.2,bossK=Math.max(5,Math.round(nExp*(.2+.025*DIFF))),guardHP=Math.max(4,edps(nExp)*.45),lastHP=Math.max(20,Math.min(edps(nExp)*(1.6+.2*DIFF),nExp*Math.min(1.1,.35+.05*DIFF))),lastKn=Math.max(6,edps(nExp)*.4);
   }
   return {nExp,bossHP,bossK,guardHP,lastHP,lastKn,arm:Math.sqrt(M),items,len:z+24,def,gate,level,shape,ch:CHS.list,fresh:CHS.fresh,ice:has('ice'),ctow:has('ctower'),slam:has('slam'),night:has('night'),cata:has('catapult'),worm:has('worm'),moon:has('moon')};
 }
@@ -625,7 +625,7 @@ const crowdR=n=>Math.min(.6,.03*Math.sqrt(Math.min(n,160))+.05);
 const pop=(txt,col)=>{if(!S)return;if(/^[−+\-]\d+$/.test(txt)){if(Math.abs(parseInt(txt.replace('−','-')))<Math.max(3,S.n*.04))return;S.nums.push({txt,col,t:.8,x:R(-.4,.4)});if(S.nums.length>2)S.nums.shift();return}
   S.pops=S.pops.filter(q=>q.txt!==txt);S.pops.push({txt,col,t:1.5});if(S.pops.length>2)S.pops.shift()};
 function addN(v){S.n+=v}
-const HZ=()=>Math.min(1.9,.7+.3*DIFF); // share-of-army hazards grow slowly; difficulty adds more monsters instead // hazards hit harder when you're winning comfortably
+const HZ=()=>Math.min(3,.7+.3*DIFF); // share-of-army hazards grow slowly; difficulty adds more monsters instead // hazards hit harder when you're winning comfortably
 function boom(x,z,col,k=10){k=Math.ceil(k*.5);for(let i=0;i<k;i++)S.fx.push({x,z,vx:R(-.5,.5),vz:R(-4,4),vy:R(3,8),y:0,life:1,col})}
 
 // ---------- firing
@@ -1265,7 +1265,7 @@ function showBest(){ // best = the highest level you've actually played (older s
   $('bestS').textContent=hb?`Best level: ${best} normal · ${hb} hardcore`:'Best level: '+best}
 // iPhone home-screen app: iOS can hand the page a viewport one status bar shorter than the screen,
 // which left a strip of page background at the bottom. Size the game to the real screen height there.
-const BUILD='Dec 4 21:55'; // the phone app build stamps its build time here, so run reports show which version was played
+const BUILD='Dec 4 22:10'; // the phone app build stamps its build time here, so run reports show which version was played
 function fitScreen(){if(navigator.standalone===true)document.documentElement.classList.add('ios-app')} // iOS home-screen app only
 function showStart(){$('buildS').textContent='Version '+BUILD;endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();showCont();$('start').classList.add('on')}
 function showCont(){
