@@ -767,7 +767,7 @@ function hitFoe(b,f){
   boom(f.x,f.z-S.z,armour?'#cfd6de':b.hot?'#ff9a1f':'#fff',2);
   if(f.hp<=0){
     f.done=true;if(S.ab)for(const k in S.ab)S.ab[k]=Math.max(0,S.ab[k]-.12); // every kill speeds up your hero powers
-    if(f.t==='mon'||f.t==='squad'){const nm=f.t==='squad'?(f.castle?'garrison squads':'red squads'):NAMES[f.kind];S.log.kills[nm]=(S.log.kills[nm]||0)+1}
+    if(f.t==='mon'||f.t==='squad'){const nm=f.charge?(f.t==='squad'?'last stand':'last stand knights'):f.t==='squad'?(f.castle?'garrison squads':'red squads'):NAMES[f.kind];S.log.kills[nm]=(S.log.kills[nm]||0)+1}
     if(f.kind==='slime'&&f.size<3&&f.max>=4)[-1,1].forEach(sd=>L.items.push(mon('slime',f.z+.5,Math.max(-.85,Math.min(.85,f.x+sd*.14)),f.max/2,.14-f.size*.02,2.8,{size:f.size+1,lf:f.lf})));
     if(f.t==='crate'){S.temp[f.w]=(f.w==='torch'?6:9)*(HM('equarter')?2:1);S.log.crates.push(TEMP[f.w].name);pop(TEMP[f.w].name+'!','#f2b705');boom(f.x,f.z-S.z,'#f2b705',18)}
     else boom(f.x,f.z-S.z,f.t==='squad'?'#e0402e':'#6fbf3a',14);
@@ -1264,7 +1264,7 @@ function showBest(){ // best = the highest level you've actually played (older s
   $('bestS').textContent=hb?`Best level: ${best} normal · ${hb} hardcore`:'Best level: '+best}
 // iPhone home-screen app: iOS can hand the page a viewport one status bar shorter than the screen,
 // which left a strip of page background at the bottom. Size the game to the real screen height there.
-const BUILD='Dec 4 21:41'; // the phone app build stamps its build time here, so run reports show which version was played
+const BUILD='Dec 4 21:46'; // the phone app build stamps its build time here, so run reports show which version was played
 function fitScreen(){if(navigator.standalone===true)document.documentElement.classList.add('ios-app')} // iOS home-screen app only
 function showStart(){$('buildS').textContent='Version '+BUILD;endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();showCont();$('start').classList.add('on')}
 function showCont(){
