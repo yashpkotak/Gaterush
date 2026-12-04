@@ -598,7 +598,7 @@ function startLevel(level){if(level>best&&!(RUN&&RUN.hard)){best=level;try{local
     const c={};L.items.forEach(it=>{const k=it.t==='mon'?it.kind:it.t;c[k]=(c[k]||0)+1});
     const small=(c.gob||0)+(c.wolf||0)*1.2+(c.slime||0)*1.5+(c.squad||0)*3, big=(c.ogre||0)*3+(c.knight||0)*1.5;
     const road=big>small*.6?'<b>Knights</b> (lots of ogres and knights; cavalry suffers here)':'<b>Cavalry</b> or <b>archers</b> (mostly goblins, wolves and squads)';
-    const bossTip={warlord:'Dodge its slams, shoot down its guards',giant:'Dodge its boulders, find the gap in rock volleys',dragon:'Dodge its fire and dives'}[S.bossType]+'. Every dodge opens its weak spot';
+    const bossTip={warlord:'Dodge its slams and charges, shoot down its guards',giant:'Dodge its boulders and charges, find the gap in rock volleys',dragon:'Dodge its fire and dives'}[S.bossType]+'. Every dodge opens its weak spot';
     S.scoutHTML=(L.ch.length?'Today: '+L.ch.map(c=>`<b>${CH[c].name}</b> (${CH[c].tip.toLowerCase()})`).join(', ')+'. ':'')+`Scouts: road favours ${road}. Castle: <b>${L.def}</b> shield infantry charge (<b>cavalry</b> tramples them) + ${BOSSNAME[S.bossType]}. ${bossTip}.`;
     const bs={warlord:'Knights',giant:'Knights',dragon:'Dome'}[S.bossType];
     if(L.fresh){scoutChip(`New: <b>${CH[L.fresh].name}</b> · ${CH[L.fresh].tip}`);if(!(META.seen||[]).includes(L.fresh)){META.seen=(META.seen||[]).concat(L.fresh);saveMeta()}}
@@ -864,7 +864,7 @@ function update(dt){
   }
   // boss slams: a red zone flashes, then the boss hits it
   const gol=L.items.find(f=>f.kind==='golem'&&!f.done&&f.z-S.z<40&&f.z-S.z>2);
-  if(!(S.tele&&S.tele.src==='dive')&&(gol||((L.slam||(S.boss&&S.boss.kind==='boss'))&&S.boss&&!S.boss.done&&!S.boss.inv&&S.boss.kind!=='dragon'&&S.boss.z-S.z<45))){
+  if(!(S.tele&&(S.tele.src==='dive'||S.tele.src==='charge'))&&(gol||((L.slam||(S.boss&&S.boss.kind==='boss'))&&S.boss&&!S.boss.done&&!S.boss.inv&&S.boss.kind!=='dragon'&&S.boss.z-S.z<45))){
     if(!S.tele){S.slT=(S.slT==null?1.2:S.slT)-dt;if(S.slT<=0){const zs=[[-1,-.25],[.25,1],[-.4,.4]],mine=zs.filter(z=>S.x>=z[0]&&S.x<=z[1]),zz=Math.random()<.7&&mine.length?pick(mine):pick(zs);S.tele={x0:zz[0],x1:zz[1],st:'warn',t:HM('mlook')?1.4:1}}}
     else{S.tele.t-=dt;if(S.tele.st==='warn'&&S.tele.t<=0){S.tele.st='hit';S.tele.t=.55;S.shake=.5;boom((S.tele.x0+S.tele.x1)/2,3,'#8b1e1e',14);
         const bossSlam=!gol&&S.boss&&!S.boss.done;
@@ -872,7 +872,7 @@ function update(dt){
         else{const loss=dome(Math.max(3,Math.ceil(bossSlam?L.bossK:S.n*Math.min(.7,HZ()*.28))));S.n-=loss;lost(bossSlam?'boss slams':'stone golems',loss);pop('−'+loss,'#e0402e');boom(S.x,0,'#8b1e1e',18);
           if(S.n<=0)return lose('The boss slammed your army.')}}
       else if(S.tele.st==='hit'&&S.tele.t<=0){S.tele=null;S.slT=Math.max(1.3,2.6-NL*.1)}}
-  } else if(!(S.tele&&S.tele.src&&(!S.mustered||S.tele.src==='dive')))S.tele=null;
+  } else if(!(S.tele&&S.tele.src&&(!S.mustered||S.tele.src==='dive'||S.tele.src==='charge')))S.tele=null;
   fire(dt);
 
   // move foes, contact damage
@@ -925,6 +925,23 @@ function update(dt){
     if(f.inv){const sp=f.kind==='dragon'?5:f.kind==='giant'?3:4;f.z=Math.max(f.outZ,f.z-sp*dt);
       if(f.z<=f.outZ){f.inv=false;pop(BOSSNAME[f.kind==='boss'?'warlord':f.kind]+' attacks!','#8b1e1e');S.shake=.3}
       continue}
+    // Warlord and Stone Giant charge: a red lane marks where they'll hit, they dash into your army and back off.
+    // Get out of the lane to dodge (and open the weak spot); stay in it and they hit hard, harder while they're healthy.
+    if(f===S.boss&&(f.kind==='boss'||f.kind==='giant')){
+      const nm=BOSSNAME[f.kind==='boss'?'warlord':'giant'];
+      if(f.st==='charge'){const te=S.tele;
+        if(!te||te.src!=='charge'){f.st=null;f.chT=5;if(f.hz)f.z=f.hz;continue}
+        te.t-=dt;
+        if(te.st==='warn'){f.x+=((te.x0+te.x1)/2-f.x)*Math.min(1,dt*5);
+          if(te.t<=0){te.st='hit';te.t=.55;f.hz=f.z;f.z=S.z+1.6;S.shake=.6;boom((te.x0+te.x1)/2,1.6,'#8b1e1e',18);
+            if(S.x>=te.x0&&S.x<=te.x1){const loss=dome(Math.max(3,Math.ceil(L.bossK*1.5*Math.max(.3,f.hp/f.max))));S.n-=loss;lost(f.kind==='boss'?'Warlord':'Stone Giant',loss);pop('−'+loss,'#e0402e');boom(S.x,0,'#e0402e',18);if(S.n<=0)return lose('The '+nm+' charged through your army.')}
+            else stagger(f)}}
+        else if(te.t<=0){S.tele=null;f.z=Math.max(f.hz||f.z,S.z+(f.kind==='giant'?9:6));f.hz=0;f.st=null;f.chT=Math.max(4.5,7-NL*.05)}
+        continue}
+      f.chT=(f.chT==null?3.5:f.chT)-dt;
+      if(f.chT<=0&&!S.tele&&f.z-S.z<14){const c=Math.max(-.6,Math.min(.6,S.x));f.st='charge';
+        S.tele={x0:c-.32,x1:c+.32,st:'warn',t:(f.kind==='giant'?1.5:1.2)+(HM('mlook')?.4:0),src:'charge'};pop(nm+' charges! Move out','#e0402e');continue}
+    }
     if(f.kind==='dragon'){
       f.brT-=dt;
       if(f.st==='dive'){const te=S.tele;if(!te||te.src!=='dive'){f.st='idle';f.brT=1.4;continue}
@@ -1122,11 +1139,11 @@ const INTRO={gate:['🚪','Gates','Blue gates help, red gates hurt. Steer throug
   wisp:['👻','Wisps','Arrows only hit them up close. Dodge or use Dome'],geyser:['🌋','Lava geysers','They erupt in a rhythm. Pass between bursts'],
   iron:['🛡️','Ironclads','Armoured goblins. Your cannon and Recruit work best'],nest:['🕷️','Spider nest','Releases spiders when you get close. Steer toward it and shoot it first'],
   spider:['🕷️','Spiders','Fast swarmers from a nest'],golem:['🗿','Stone golem','It slams red zones. Steer clear'],slide:['🪨','Rockslide','A row of boulders. Find the gap'],
-  fork:['🔀','Road fork','The red side has danger and a bigger reward. Once you enter a side, you stay on it'],rock:['☄️','Catapult','The red zone shows where a rock lands. Move out'],dive:['🐉','Dragon dive','The dragon swoops on the red zone. Move out to open its weak spot'],worm:['🪱','Sandworm','A red zone follows you, then stops. Step out before it strikes'],
+  fork:['🔀','Road fork','The red side has danger and a bigger reward. Once you enter a side, you stay on it'],rock:['☄️','Catapult','The red zone shows where a rock lands. Move out'],charge:['👑','Boss charge','The boss dashes down the red lane. Move out to open its weak spot'],dive:['🐉','Dragon dive','The dragon swoops on the red zone. Move out to open its weak spot'],worm:['🪱','Sandworm','A red zone follows you, then stops. Step out before it strikes'],
   slam:['💢','Boss slam','A red zone flashes, then gets hit. Move out'],ice:['🧊','Icy road','Your army slides a little'],
   night:['🌙','Night march','You can see only a short way ahead'],moon:['🩸','Blood moon','Monsters are faster and tougher tonight'],
   castle:['🏰','The castle','Shoot the archers on the walls and the gate. The garrison charges out when it breaks'],ctower:['🏯','Castle towers','Knock out both towers before the gate takes damage'],
-  boss:['👑','Warlord','Dodge its slams to open its weak spot. Shoot down the guards it calls'],giant:['⛰️','Stone Giant','Dodge its big boulder to open its weak spot. Rock volleys leave one gap'],dragon:['🐉','Dragon','Fire comes down your side, then it dives at you. Dodge to open its weak spot'],
+  boss:['👑','Warlord','It slams, charges and calls guards. Dodge to open its weak spot'],giant:['⛰️','Stone Giant','It throws boulders and charges. Dodge to open its weak spot'],dragon:['🐉','Dragon','Fire comes down your side, then it dives at you. Dodge to open its weak spot'],
   p_meteor:['➕','Recruit','Tap Recruit to turn the nearest enemy group to your side'],p_dome:['🛡️','Dome','Tap Dome to block most losses for a few seconds'],p_rally:['⚡','Thunder','Tap Thunder to strike every enemy in sight']};
 let TS=1,coach=null,coachCd=0,coachScan=0;
 const seen=k=>!!(META.intro&&META.intro[k]);
@@ -1155,7 +1172,7 @@ function coachTick(dt){ // real-time
   if((coachScan-=dt)>0)return;coachScan=.15;
   $('hand').classList.toggle('on',L.level===1&&!seen('drag'));
   if(S.t>1){for(const k of ['ice','night','moon'])if(L[k]&&!seen(k))return showCoach(k)}
-  {const tk=S.tele&&(S.tele.src==='rock'?'rock':S.tele.src==='dive'?'dive':'slam');if(tk&&!seen(tk))return showCoach(tk)}
+  {const tk=S.tele&&(S.tele.src==='rock'?'rock':S.tele.src==='dive'?'dive':S.tele.src==='charge'?'charge':'slam');if(tk&&!seen(tk))return showCoach(tk)}
   if(S.mustered&&!seen('castle'))return showCoach('castle');
   for(const it of L.items){if(it.done)continue;const d=it.z-S.z;if(d<16||d>40)continue;const k=introKey(it);if(k&&!seen(k))return showCoach(k,it)}
   if(S.boss&&!S.boss.done&&S.boss.z-S.z<40&&!seen(S.boss.kind))return showCoach(S.boss.kind,S.boss);
@@ -1243,7 +1260,7 @@ function showBest(){ // best = the highest level you've actually played (older s
   $('bestS').textContent=hb?`Best level: ${best} normal · ${hb} hardcore`:'Best level: '+best}
 // iPhone home-screen app: iOS can hand the page a viewport one status bar shorter than the screen,
 // which left a strip of page background at the bottom. Size the game to the real screen height there.
-const BUILD='Dec 3 19:59'; // the phone app build stamps its build time here, so run reports show which version was played
+const BUILD='Dec 4 21:27'; // the phone app build stamps its build time here, so run reports show which version was played
 function fitScreen(){if(navigator.standalone===true)document.documentElement.classList.add('ios-app')} // iOS home-screen app only
 function showStart(){$('buildS').textContent='Version '+BUILD;endCoach();showBest();$('more').classList.remove('on');$('rbox').style.display='none';$('hand').classList.remove('on');$('end').classList.remove('on');refreshStart();showCont();$('start').classList.add('on')}
 function showCont(){
@@ -1762,9 +1779,10 @@ function make3d(){
   const arrowP=pool(B(.09,.09,1.2),400,new T.MeshBasicMaterial({color:0xfff6b0}),false),fireArP=pool(B(.11,.11,1.3),400,new T.MeshBasicMaterial({color:0xff6a10}),false);
   const ballP=pool(SP(.32,8,6),40,lam(0x1d1a17)),earrP=pool(B(.08,.08,.9),120,new T.MeshBasicMaterial({color:0xff3b1f}),false);
   const dashP=pool(B(.16,.04,.9),60,new T.MeshBasicMaterial({color:0xffffff}),false);
+  const laneP=pool(B(.14,1,.5),48,new T.MeshBasicMaterial({color:0xff3b2f}),false); // glowing posts marking a charge lane
   const sparkG=B(.18,.18,.18),SPK={};
   function spk(col){if(!SPK[col])SPK[col]=pool(sparkG,500,new T.MeshBasicMaterial({color:new T.Color(col)}),false);return SPK[col]}
-  const blob=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.18,depthWrite:false}));blob.rotation.x=-Math.PI/2;scene.add(blob);
+  const blob=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.18,depthWrite:false}));blob.rotation.x=-Math.PI/2;scene.add(blob);if(location.hash==="#dbg")window.__blob=blob;
   const dome=new T.Mesh(new T.SphereGeometry(1,20,12,0,Math.PI*2,0,Math.PI/2),new T.MeshBasicMaterial({color:0x5aaaff,transparent:true,opacity:.22,depthWrite:false}));dome.visible=false;scene.add(dome);
   const beam=new T.Mesh(CY(.12,.12,1,6),new T.MeshBasicMaterial({color:0x8cc8ff,transparent:true,opacity:.8}));beam.visible=false;scene.add(beam);
   const tele=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:0xe0281e,transparent:true,opacity:.3,depthWrite:false}));tele.rotation.x=-Math.PI/2;tele.visible=false;scene.add(tele);
@@ -1873,7 +1891,9 @@ function make3d(){
       const u=utype(s.h,mix),f=moving?fr(t*1.7,s.ph):0,bob=moving?Math.abs(Math.sin((t*1.7+s.ph)*Math.PI*2))*.035:0;
       add(army[u][f],s.x,bob,s.z,u==='cav'?1.05:1)}
     prevN=n;
-    blob.visible=S.n>0;if(blob.visible){const r=armyR(S.n)+.4;blob.position.set(ax,.05,az);blob.scale.set(r*kx,r*.85*kz,1)}
+    blob.visible=S.n>0;if(blob.visible){const inZ=(S.tele&&S.tele.st==='warn'&&S.x>=S.tele.x0&&S.x<=S.tele.x1)||(S.fireLane&&S.fireLane.st==='warn'&&(S.x<0?0:1)===S.fireLane.side);
+      blob.material.color.setHex(inZ?0xe0402e:0);blob.material.opacity=inZ?.38+.18*Math.sin(t*22):.18; // you're standing where it will hit
+      const r=armyR(S.n)+.4;blob.position.set(ax,inZ?.13:.05,az);blob.scale.set(r*kx,r*.85*kz,1)}
     if(S.n>0)add(hero[moving?fr(t*1.7,.3):0],ax,0,az-armyR(S.n)*kz-.9,1.45);
     // ---- road objects
     const near=[];
@@ -1932,15 +1952,16 @@ function make3d(){
     // ---- hero powers and boss effects
     dome.visible=S.domeT>0;if(dome.visible){const r=armyR(S.n)+1.4;dome.position.set(ax,0,az);dome.scale.set(r,r*.8,r);dome.material.opacity=.22*Math.min(1,S.domeT*2)}
     beam.visible=!!S.beam;if(S.beam){const hx=ax,hz=az-armyR(S.n)-.9,tx2=wx(S.beam.x),tz2=wz(S.beam.z),dx=tx2-hx,dz2=tz2-hz,len=Math.hypot(dx,dz2);beam.position.set((hx+tx2)/2,1.4,(hz+tz2)/2);beam.scale.set(1,len,1);beam.rotation.set(Math.PI/2,0,-Math.atan2(dx,-dz2));beam.material.opacity=Math.min(1,S.beam.t*2.5)}
-    tele.visible=!!S.tele;if(S.tele){const x0=wx(S.tele.x0),x1=wx(S.tele.x1);tele.position.set((x0+x1)/2,.08,wz(S.z+6));tele.scale.set(x1-x0,16,1);tele.material.opacity=S.tele.st==='warn'?.2+.2*Math.sin(t*24):.75;tele.material.color.set(S.tele.st==='warn'?0xe0281e:0x78140a);const te=S.tele;if(te.T0==null||te.stp!==te.st){te.T0=Math.max(.01,te.t);te.stp=te.st}const f=Math.max(0,Math.min(1,1-te.t/te.T0)),cx=(x0+x1)/2,zz=wz(S.z+3);
+    tele.visible=!!S.tele;if(S.tele){const x0=wx(S.tele.x0),x1=wx(S.tele.x1);tele.position.set((x0+x1)/2,.08,wz(S.z+6));tele.scale.set(x1-x0,16,1);tele.material.opacity=S.tele.st==='warn'?(S.tele.src==='charge'?.42+.2*Math.sin(t*20):.2+.2*Math.sin(t*24)):.75;tele.material.color.set(S.tele.st==='warn'?0xe0281e:0x78140a);const te=S.tele;if(te.T0==null||te.stp!==te.st){te.T0=Math.max(.01,te.t);te.stp=te.st}const f=Math.max(0,Math.min(1,1-te.t/te.T0)),cx=(x0+x1)/2,zz=wz(S.z+3);
       if(te.st==='warn'){ // something is coming down on the red zone
+        if(te.src==='charge'&&S.boss){const bz=S.boss.z,hh=1.1+.5*Math.sin(t*18);for(let z=S.z-4;z<bz;z+=1.3){add(laneP,x0,hh/2,wz(z),1,0,hh);add(laneP,x1,hh/2,wz(z),1,0,hh)}} // red posts along both edges of the charge lane, poking above the soldiers
         if(te.src==='rock')add(boulderP,cx,1.2+Math.pow(1-f,2)*30,zz,1.2,0,null,t*5);
-        else if(te.src!=='worm'&&te.src!=='dive'){hamM.visible=true;hamM.position.set(cx,1+Math.pow(1-f,2)*24,zz);hamM.rotation.z=(1-f)*.7}}
+        else if(te.src!=='worm'&&te.src!=='dive'&&te.src!=='charge'){hamM.visible=true;hamM.position.set(cx,1+Math.pow(1-f,2)*24,zz);hamM.rotation.z=(1-f)*.7}}
       else{ringM.visible=true;const rr=1.2+f*7;ringM.scale.set(rr,rr,1);ringM.position.set(cx,.14,zz);ringM.material.opacity=.85*(1-f);
         if(te.src==='worm'){wormM.visible=true;wormM.position.set(cx,-7.2+Math.sin(f*Math.PI)*7.4,zz);wormM.rotation.y=t*2}
         else if(te.src==='rock')add(boulderP,cx,1.2-f*1.1,zz,1.2,0,null,0);
         else{hamM.visible=true;hamM.position.set(cx,1+f*f*3,zz);hamM.rotation.z=0}}}
-    if(!S.tele||S.tele.st==='warn'){ringM.visible=false;wormM.visible=false}if(!S.tele||(S.tele.src==='rock'||S.tele.src==='worm'||S.tele.src==='dive'))hamM.visible=false;
+    if(!S.tele||S.tele.st==='warn'){ringM.visible=false;wormM.visible=false}if(!S.tele||(S.tele.src==='rock'||S.tele.src==='worm'||S.tele.src==='dive'||S.tele.src==='charge'))hamM.visible=false;
     lane.visible=!!(S.fireLane&&S.boss);if(lane.visible){const bz=wz(S.boss.z),l=Math.abs(bz-az)+4;lane.position.set(S.fireLane.side?2.5:-2.5,.07,(az+bz)/2);lane.scale.set(1,l,1);lane.material.opacity=S.fireLane.st==='warn'?.18+.15*Math.sin(t*20):.75;lane.material.color.set(S.fireLane.st==='warn'?0xff6a1f:0xffb020)}
     for(const p of pools){p.m.count=p.n;p.m.visible=p.n>0;p.m.instanceMatrix.needsUpdate=true;p.n=0}
     // ---- camera
@@ -1984,7 +2005,7 @@ function make3d(){
     if(S.fireLane&&S.fireLane.st==='warn'){const p=pj(S.fireLane.side?.5:-.5,S.z+6,1);bubble(p.x,p.y,'Move!','#ff6a1f','#fff',22)}
     if(S.n>0){const p=pj(S.x,S.z+1.4,1.3);bubble(p.x,p.y,String(S.n),'#2f6bff','#fff',22);
       g.font='18px Bungee, sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.45)';
-      S.nums.forEach(q=>{g.globalAlpha=Math.min(1,q.t*2.5);const x=p.x+q.x*110,y=p.y-40-(.8-q.t)*45;g.strokeText(q.txt,x,y);g.fillStyle=q.col;g.fillText(q.txt,x,y)});g.globalAlpha=1}
+      S.nums.forEach(q=>{g.globalAlpha=Math.min(1,q.t*2.5);const x=Math.min(W-48,p.x+78+q.x*30),y=p.y-10-(.8-q.t)*24;g.strokeText(q.txt,x,y);g.fillStyle=q.col;g.fillText(q.txt,x,y)});g.globalAlpha=1}
     S.pops.forEach((pp,i)=>{g.globalAlpha=Math.min(1,pp.t*3);bubble(W/2,H*.27+i*30,pp.txt,pp.col,'#fff',16)});g.globalAlpha=1;
   };
 }
